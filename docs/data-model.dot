@@ -1,0 +1,20 @@
+digraph Model {
+  graph [rankdir=TB, bgcolor="white", nodesep=0.23, ranksep=0.45, pad=0.18, fontname="Hiragino Sans GB"];
+  node [shape=box, style="rounded,filled", fontname="Hiragino Sans GB", fontsize=10, margin="0.13,0.10", color="#90B3A7", fillcolor="#FFFDF5"];
+  edge [fontname="Hiragino Sans GB", fontsize=9, color="#648A7C", arrowsize=0.55, label="1:N"];
+  region [label="销售片区\nsales_region", fillcolor="#D8EEE3"];
+  employee [label="营销人员\nsales_employee", fillcolor="#D8EEE3"];
+  customer [label="客户\ncrm_customer", fillcolor="#D8EEE3"];
+  contact [label="关键联系人\ncrm_contact"];
+  reference [label="关联业务记录\ncustomer_reference"];
+  itinerary [label="员工去向\nstaff_itinerary"];
+  report [label="工作周报\nweekly_report"];
+  product [label="产品\ncatalog_product", fillcolor="#D8EEE3"];
+  attachment [label="产品附件\nproduct_attachment"];
+  price [label="部门价格\ndepartment_price"];
+  region -> {customer employee};
+  customer -> {contact reference};
+  employee -> {itinerary report};
+  product -> {attachment price};
+  {rank=same; customer; employee; product;}
+}

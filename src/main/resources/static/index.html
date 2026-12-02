@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d34">
+  <title>泵联｜营销及服务一体化管理系统</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <aside class="rail">
+    <a class="brand" href="#dashboard"><span class="brand-mark" aria-hidden="true"></span><span>泵联<small>营销工作台</small></span></a>
+    <nav aria-label="业务模块">
+      <a href="#dashboard" data-page="dashboard"><span aria-hidden="true">◈</span>工作台</a>
+      <p>基本信息</p>
+      <a href="#customers" data-page="customers"><span aria-hidden="true">◎</span>客户档案</a>
+      <a href="#regions" data-page="regions"><span aria-hidden="true">⌖</span>销售片区</a>
+      <a href="#employees" data-page="employees"><span aria-hidden="true">◇</span>营销人员</a>
+      <a href="#products" data-page="products"><span aria-hidden="true">▣</span>产品目录</a>
+      <p>销售支持</p>
+      <a href="#prices" data-page="prices"><span aria-hidden="true">¥</span>部门价格本</a>
+      <p>日常管理</p>
+      <a href="#itineraries" data-page="itineraries"><span aria-hidden="true">↗</span>去向看板</a>
+      <a href="#reports" data-page="reports"><span aria-hidden="true">▤</span>工作周报</a>
+    </nav>
+  </aside>
+  <div class="workspace">
+    <header class="masthead">
+      <div id="breadcrumb">营销工作台</div>
+      <div class="account"><span class="avatar" aria-hidden="true"></span><span id="identity"></span><form action="/logout" method="post"><input id="logout-csrf" type="hidden"><button type="submit" class="quiet">退出</button></form></div>
+    </header>
+    <main id="main" tabindex="-1" aria-busy="true"><p class="loading">正在加载工作台…</p></main>
+  </div>
+  <div id="notice" class="notice" role="status" hidden></div>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <div class="dialog-header"><h1 id="editor-title"></h1><button id="close-editor" type="button" class="quiet close" aria-label="关闭">×</button></div>
+    <form id="edit-form">
+      <div id="form-fields" class="form-fields"></div>
+      <p id="form-status" class="form-status" role="status" hidden></p>
+      <div class="dialog-footer"><button id="cancel-editor" type="button" class="button ghost">取消</button><button id="save-editor" type="submit" class="button primary">保存</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

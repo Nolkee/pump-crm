@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录｜泵联营销工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/login.js"></script>
+</head>
+<body class="login-page">
+  <main class="login-panel">
+    <div class="login-intro">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>泵联<small>营销工作台</small></span></div>
+      <h1>营销及服务<br>一体化管理系统</h1>
+      <div class="rings" aria-hidden="true"></div>
+    </div>
+    <div class="login-body">
+      <h2>登录工作台</h2>
+      <form id="login-form" method="post" action="/login">
+        <label>用户名<input name="username" autocomplete="username" required autofocus></label>
+        <label>密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <input id="login-csrf" type="hidden">
+        <p id="login-error" class="form-status error" role="alert" hidden></p>
+        <button type="submit" class="button primary" disabled>登录</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

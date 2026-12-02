@@ -1,0 +1,18 @@
+digraph Architecture {
+  graph [rankdir=TB, bgcolor="white", nodesep=0.25, ranksep=0.32, pad=0.2, fontname="Hiragino Sans GB"];
+  node [shape=box, style="rounded,filled", fontname="Hiragino Sans GB", fontsize=12, margin="0.20,0.12", color="#90B3A7", fillcolor="#EDF5EF"];
+  edge [color="#729A8F", arrowsize=0.6];
+  browser [label="浏览器工作台", fillcolor="#D8EEE3"];
+  api [label="Spring Boot REST API\n会话认证与权限校验", fillcolor="#D8EEE3"];
+  master [label="基本信息管理\n客户档案、团队、产品"];
+  prices [label="价格本管理\n部门报价"];
+  daily [label="日常管理\n去向、周报"];
+  h2 [label="Spring Data JPA · H2", fillcolor="#F8F4E7"];
+  ai [label="Ollama · Gemma 3\n周报草稿", fillcolor="#F8F4E7"];
+  browser -> api;
+  api -> {master prices daily};
+  {master prices daily} -> h2;
+  daily -> ai;
+  {rank=same; master; prices; daily;}
+  {rank=same; h2; ai;}
+}

@@ -1,0 +1,60 @@
+{
+  "regions": [
+    {"code":"SW-01","name":"西南片区","department":"SALES"},
+    {"code":"EC-01","name":"华东片区","department":"SALES"},
+    {"code":"ST-01","name":"成套工程组","department":"SYSTEMS"},
+    {"code":"EX-01","name":"国际业务组","department":"EXPORT"}
+  ],
+  "employees": [
+    {"code":"M001","name":"周明","gender":"MALE","position":"营销经理","regionId":0},
+    {"code":"S001","name":"林晓","gender":"FEMALE","position":"销售专员","regionId":0},
+    {"code":"T001","name":"陈嘉","gender":"UNSPECIFIED","position":"成套工程师","regionId":2},
+    {"code":"E001","name":"许航","gender":"MALE","position":"外贸专员","regionId":3},
+    {"code":"S002","name":"罗静","gender":"FEMALE","position":"区域客户经理","regionId":1}
+  ],
+  "customers": [
+    {"name":"嘉陵水务（演示）","regionId":0,"industry":"市政水务","buyerType":"终端用户","address":"重庆市北碚区演示路","phone":"023-55500001","billingAddress":"重庆市北碚区演示路","billingPhone":"023-55500001"},
+    {"name":"东澜环保（演示）","regionId":1,"industry":"环境工程","buyerType":"工程总包","address":"江苏省苏州市"},
+    {"name":"渝江能源（演示）","regionId":0,"industry":"能源化工","buyerType":"终端用户","address":"重庆市长寿区"},
+    {"name":"海洲工程（演示）","regionId":2,"industry":"工业工程","buyerType":"工程总包","address":"浙江省宁波市"},
+    {"name":"远洋机电（演示）","regionId":3,"industry":"设备贸易","buyerType":"经销商","address":"广东省深圳市"}
+  ],
+  "contacts": [
+    {"customerId":0,"name":"王工","gender":"UNSPECIFIED","position":"设备主管","phone":"023-55500002","duty":"SUPERVISOR"}
+  ],
+  "references": [
+    {"customerId":0,"kind":"OPPORTUNITY","title":"二期泵站改造","sourceNumber":"OP-016","recordDate":"2026-11-23","note":"对照现有管网工况补充选型资料。"},
+    {"customerId":0,"kind":"CONTRACT","title":"一期泵站备件供货","sourceNumber":"HT-024","recordDate":"2026-11-24","note":"来源为演示合同台账。"},
+    {"customerId":0,"kind":"SERVICE","title":"补充安装调试资料","sourceNumber":"SV-009","recordDate":"2026-11-25","note":"来源为演示售后台账。"},
+    {"customerId":0,"kind":"VISIT","title":"参观成套装配现场","sourceNumber":"VT-004","recordDate":"2026-11-26","note":"客户了解设备交付流程。"}
+  ],
+  "products": [
+    {"name":"卧式离心泵","model":"CP-80","category":"PUMP","parameters":"额定流量 80 m³/h，扬程 40 m","listPrice":18500,"weightKg":128,"leadDays":15,"sample":"CP 系列选型样本"},
+    {"name":"双吸中开泵","model":"SP-250","category":"PUMP","parameters":"额定流量 250 m³/h，扬程 52 m","listPrice":32000,"weightKg":460,"leadDays":25,"sample":"SP 系列技术手册"},
+    {"name":"机械密封组件","model":"MS-45","category":"PART","parameters":"轴径 45 mm，碳化硅密封面","listPrice":920,"weightKg":1.8,"leadDays":3,"sample":"MS 备件参数表"},
+    {"name":"叶轮组件","model":"IM-80","category":"PART","parameters":"不锈钢，适配 CP-80","listPrice":1350,"weightKg":6.5,"leadDays":6},
+    {"name":"恒压供水机组","model":"WS-120","category":"SYSTEM","parameters":"两用一备，变频控制","listPrice":68000,"weightKg":680,"leadDays":35,"sample":"WS 成套配置单"},
+    {"name":"循环冷却泵站","model":"CS-180","category":"SYSTEM","parameters":"集成泵组、控制柜及底座","listPrice":98000,"weightKg":1420,"leadDays":45}
+  ],
+  "prices": [
+    {"productId":0,"department":"SALES","unitPrice":17900,"note":"标准销售报价"},
+    {"productId":0,"department":"SYSTEMS","unitPrice":17100,"note":"成套项目配套价"},
+    {"productId":0,"department":"EXPORT","unitPrice":19200,"note":"出口报价，人民币"},
+    {"productId":2,"department":"SALES","unitPrice":890,"note":"备件目录价"},
+    {"productId":4,"department":"SYSTEMS","unitPrice":65100,"note":"机组整套报价"},
+    {"productId":1,"department":"SALES","unitPrice":31500},
+    {"productId":5,"department":"EXPORT","unitPrice":105000}
+  ],
+  "itineraries": [
+    {"employeeId":0,"workDate":"2000-01-01","plannedPlace":"西南片区办公室","actualPlace":"西南片区办公室","note":"核对不同部门的设备报价。"},
+    {"employeeId":0,"workDate":"2000-01-02","plannedPlace":"嘉陵水务现场","actualPlace":"嘉陵水务现场","note":"记录二期泵站工况，流量参数待客户确认。"},
+    {"employeeId":0,"workDate":"2000-01-04","plannedPlace":"成套装配车间","note":"计划核对成套机组交期。"},
+    {"employeeId":1,"workDate":"2000-01-02","plannedPlace":"渝江能源项目部","actualPlace":"渝江能源项目部","note":"采集循环冷却项目的选型需求。"},
+    {"employeeId":2,"workDate":"2000-01-03","plannedPlace":"成套工程组","actualPlace":"成套工程组","note":"更新机组选型表。"},
+    {"employeeId":3,"workDate":"2000-01-05","plannedPlace":"国际业务组","note":"计划审核出口机组报价。"}
+  ],
+  "reports": [
+    {"employeeId":0,"summary":"整理片区客户档案，核对成套设备目录。","nextPlan":"核对跨部门价格并推进泵站工况确认。"},
+    {"employeeId":1,"summary":"汇总项目工况参数，更新客户联系记录。","nextPlan":"跟进冷却项目的选型需求。"}
+  ]
+}
