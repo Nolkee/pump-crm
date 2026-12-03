@@ -12,9 +12,14 @@ digraph Model {
   product [label="产品\ncatalog_product", fillcolor="#D8EEE3"];
   attachment [label="产品附件\nproduct_attachment"];
   price [label="部门价格\ndepartment_price"];
+  business [label="扩展业务记录\nbusiness_record", fillcolor="#D8EEE3"];
+  businessFile [label="业务附件\nbusiness_file"];
+  businessChild [label="子流程与登记明细\nbusiness_record"];
   region -> {customer employee};
   customer -> {contact reference};
   employee -> {itinerary report};
   product -> {attachment price};
+  {customer employee product} -> business;
+  business -> {businessFile businessChild};
   {rank=same; customer; employee; product;}
 }

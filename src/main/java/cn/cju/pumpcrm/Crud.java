@@ -1,5 +1,6 @@
 package cn.cju.pumpcrm;
 
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.http.HttpStatus;
@@ -16,8 +17,10 @@ final class Crud {
         return repo.findAll(property.equals("id") ? order : order.and(Sort.by(Sort.Direction.DESC, "id")));
     }
 
+    @SuppressWarnings("unchecked")
     static <T extends RecordEntity> T require(JpaRepository<T, Long> repo, long id) {
-        return repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "记录不存在"));
+        return (T) Hibernate.unproxy(repo.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "记录不存在")));
     }
 
     static <T extends RecordEntity> T create(JpaRepository<T, Long> repo, T input) {

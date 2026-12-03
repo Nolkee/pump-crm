@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@org.springframework.core.annotation.Order(10)
 class DemoSeed implements ApplicationRunner {
     private final ObjectMapper json;
     private final RegionRepository regions;

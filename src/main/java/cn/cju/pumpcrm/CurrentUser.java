@@ -1,5 +1,6 @@
 package cn.cju.pumpcrm;
 
+import org.hibernate.Hibernate;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -18,8 +19,8 @@ class CurrentUser {
     record Identity(String username, long employeeId, String name, boolean manager, DomainTypes.Department department) {}
 
     Identity identify(Authentication auth) {
-        Employee employee = employees.findByCode(SecurityConfig.ACCOUNT_EMPLOYEE.get(auth.getName()))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "此账户没有关联营销人员"));
+        Employee employee = (Employee) Hibernate.unproxy(employees.findByCode(SecurityConfig.ACCOUNT_EMPLOYEE.get(auth.getName()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "此账户没有关联营销人员")));
         return new Identity(auth.getName(), employee.id, employee.name, auth.getAuthorities().stream()
                 .anyMatch(role -> role.getAuthority().equals("ROLE_MANAGER")),
                 Crud.require(regions, employee.regionId).department);

@@ -7,12 +7,15 @@ digraph Architecture {
   master [label="基本信息管理\n客户档案、团队、产品"];
   prices [label="价格本管理\n部门报价"];
   daily [label="日常管理\n去向、周报"];
+  trade [label="销售与合同\n商机、投标、审批、应收"];
+  service [label="售后与协作\n设备、监测、信息发布"];
   h2 [label="Spring Data JPA · H2", fillcolor="#F8F4E7"];
   ai [label="Ollama · Gemma 3\n周报草稿", fillcolor="#F8F4E7"];
   browser -> api;
-  api -> {master prices daily};
-  {master prices daily} -> h2;
+  api -> {master prices trade service daily};
+  {master prices trade service daily} -> h2;
   daily -> ai;
-  {rank=same; master; prices; daily;}
+  {rank=same; master; trade; service;}
+  {rank=same; prices; daily;}
   {rank=same; h2; ai;}
 }

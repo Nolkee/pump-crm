@@ -183,3 +183,14 @@ dialog::backdrop { background: #132e3a80; overflow: hidden; overscroll-behavior:
 .row-select { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .panel-head label.actions { align-items: center; font-size: .8rem; }
 .panel-head label select { width: auto; min-height: 34px; }
+
+.business-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.business-tabs [aria-current="page"] { background: #d7f3e5; color: #154a3e; border-color: #a5d6c6; font-weight: 700; }
+.business-copy { margin: 0; padding: 14px 20px; }
+.business-copy li { margin: 0 0 6px 18px; }
+.business-alert { padding: 12px 16px; margin: 12px 0; border: 1px solid #d1e7db; color: #153e34; background: #eaf6ef; border-radius: 8px; }
+.business-chart { margin: 12px 0; padding: 12px; border: 1px solid #d4e6dc; background: #f3faf6; border-radius: 8px; }
+.business-chart svg { display: block; width: 100%; max-height: 190px; }
+.business-chart figcaption { text-align: center; font-size: .84rem; }
+.inventory-filters input[type="number"] { width: 7em; }
+.filter-bar input[type="checkbox"] { display: inline; width: auto; margin-right: 6px; }

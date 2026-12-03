@@ -1,3 +1,4 @@
+import { businessPages, installBusiness } from './business.js';
 import { categories, configs, departments, today } from './modules.js';
 
 const main = document.querySelector('#main');
@@ -10,7 +11,7 @@ const noticeBox = document.querySelector('#notice');
 const activeRecords = new Set();
 const data = {};
 const modules = Object.keys(configs).filter(key => !['contacts', 'references'].includes(key));
-const pageTitles = { dashboard: '营销工作台', ...Object.fromEntries(modules.map(key => [key, configs[key].title])) };
+const pageTitles = { dashboard: '营销工作台', ...businessPages, ...Object.fromEntries(modules.map(key => [key, configs[key].title])) };
 let session;
 let csrf;
 let routeRender = 0;
@@ -134,7 +135,8 @@ function pageHead(title, description, action) {
     action);
 }
 
-function renderDashboard() {
+async function renderDashboard() {
+  const reminders = await api('business/reminders');
   const date = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'full', timeZone: 'Asia/Shanghai' }).format(new Date());
   const metrics = ['customers', 'products', 'prices', 'itineraries'].map(key =>
     node('a', { class: 'metric', href: '#' + key },
@@ -157,6 +159,8 @@ function renderDashboard() {
       node('div', { class: 'hero-actions' }, node('a', { class: 'button primary', href: '#reports' }, '填报工作周报'),
         node('a', { class: 'button ghost', href: '#prices' }, '查询部门报价'))),
     node('div', { class: 'metrics', 'aria-label': '业务概况' }, metrics),
+    node('section', { class: 'business-alert', 'aria-label': '业务提醒' }, reminders.map(item =>
+      node('a', { class: 'button ghost', href: '#' + item.page }, item.title + ' · ' + item.count))),
     node('div', { class: 'dashboard-panels' },
       node('section', { class: 'panel' }, node('div', { class: 'panel-head' }, node('h2', {}, '近期人员去向'),
         node('a', { href: '#itineraries' }, '查看看板 →')), activity.length ? node('ul', { class: 'timeline' }, activity)
@@ -258,7 +262,7 @@ async function renderCustomer(id) {
     node('a', { class: 'back', href: '#customers' }, '← 客户档案'),
     pageHead(customer.name, customer.industry, session.manager ? button('编辑客户', () => openForm('customers', customer)) : null),
     node('section', { class: 'panel' }, node('div', { class: 'panel-head' }, node('h2', {}, '客户资料')),
-      fieldsOutline(configs.customers, customer)), sections,
+      fieldsOutline(configs.customers, customer)), await business.customerLinks(id, session, data), sections,
   ];
 }
 
@@ -447,9 +451,11 @@ document.querySelector('.skip').addEventListener('click', event => {
   main.focus();
 });
 
+const business = installBusiness({ node, button, api, table, pageHead, editor, formFields, dialog, notice, refresh });
+
 async function renderRoute() {
   const token = ++routeRender;
-  const [page, id] = location.hash.slice(1).split('/');
+  const [page, id, detailId] = location.hash.slice(1).split('/');
   const key = Object.hasOwn(pageTitles, page) ? page : 'dashboard';
   const nav = document.querySelectorAll('nav [data-page]');
   for (const link of nav) {
@@ -458,11 +464,12 @@ async function renderRoute() {
   }
   document.querySelector('#breadcrumb').textContent = key === 'dashboard' ? '营销工作台' : '营销工作台 / ' + pageTitles[key];
   try {
-    const view = key === 'dashboard' ? renderDashboard()
+    const view = key === 'dashboard' ? await renderDashboard()
+      : Object.hasOwn(businessPages, key) ? await business.render(key, id, detailId, session, data)
       : id && key === 'customers' ? await renderCustomer(Number(id))
       : id && key === 'products' ? await renderProduct(Number(id))
       : renderList(key);
-    if (token === routeRender) main.replaceChildren(...view.flat());
+    if (token === routeRender) main.replaceChildren(...view.flat().filter(element => element != null));
   } catch (error) {
     if (token === routeRender) main.replaceChildren(pageHead(pageTitles[key], error.message), node('a', { href: '#' + key }, '返回列表'));
   } finally {

@@ -1,0 +1,1198 @@
+{
+  "visit": {
+    "title": "客户来访",
+    "group": "sales",
+    "mode": "owner",
+    "fields": [
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "customerId",
+        "label": "客户档案",
+        "type": "customers",
+        "required": false
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "area",
+        "label": "所属区域",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "industry",
+        "label": "所属行业",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "address",
+        "label": "公司地址",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "district",
+        "label": "地区",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "opportunity": {
+    "title": "销售机会",
+    "group": "sales",
+    "mode": "flow",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "customerId",
+        "label": "准确客户",
+        "type": "customers",
+        "required": false
+      },
+      {
+        "key": "temporary",
+        "label": "临时客户名称",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "contact",
+        "label": "联系人",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "amount",
+        "label": "预计金额",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "expected",
+        "label": "预期日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "children": [
+      "followup"
+    ]
+  },
+  "followup": {
+    "title": "机会跟踪",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "跟踪情况",
+        "type": "textarea",
+        "required": true
+      }
+    ]
+  },
+  "inventory": {
+    "title": "库存与降库",
+    "group": "sales",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "productId",
+        "label": "产品",
+        "type": "products",
+        "required": true
+      },
+      {
+        "key": "warehouse",
+        "label": "仓库",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "qty",
+        "label": "库存数量",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "key": "lead",
+        "label": "预计交期（天）",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "key": "category",
+        "label": "库存类别",
+        "type": "select",
+        "required": true,
+        "options": {
+          "NORMAL": "普通库存",
+          "SLOW": "呆滞库存"
+        }
+      },
+      {
+        "key": "price",
+        "label": "推荐价",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "diameter",
+        "label": "口径（mm）",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "power",
+        "label": "功率（kW）",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "flow",
+        "label": "流量（m³/h）",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "head",
+        "label": "扬程（m）",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "material",
+        "label": "过滤材质",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "inlet",
+        "label": "入口压力（MPa）",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "outlet",
+        "label": "出口压力（MPa）",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "quote": {
+    "title": "销售报价",
+    "group": "sales",
+    "mode": "flow",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "opportunityId",
+        "label": "销售机会",
+        "type": "opportunity",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "children": [
+      "quoteLine"
+    ]
+  },
+  "quoteLine": {
+    "title": "报价明细",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "category",
+        "label": "报价类别",
+        "type": "select",
+        "required": true,
+        "options": {
+          "PRODUCT": "产品或零件",
+          "SERVICE": "服务"
+        }
+      },
+      {
+        "key": "productId",
+        "label": "目录产品",
+        "type": "products",
+        "required": false
+      },
+      {
+        "key": "name",
+        "label": "服务名称",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "qty",
+        "label": "数量",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "key": "price",
+        "label": "服务单价",
+        "type": "money",
+        "required": false
+      }
+    ]
+  },
+  "bid": {
+    "title": "投标管理",
+    "group": "sales",
+    "mode": "flow",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "opportunityId",
+        "label": "销售机会",
+        "type": "opportunity",
+        "required": false
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "amount",
+        "label": "投标金额",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "files": true
+  },
+  "contract": {
+    "title": "销售合同",
+    "group": "contracts",
+    "mode": "flow",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "customerId",
+        "label": "客户",
+        "type": "customers",
+        "required": true
+      },
+      {
+        "key": "opportunityId",
+        "label": "销售机会",
+        "type": "opportunity",
+        "required": false
+      },
+      {
+        "key": "bidId",
+        "label": "关联投标",
+        "type": "bid",
+        "required": false
+      },
+      {
+        "key": "quoteId",
+        "label": "关联报价",
+        "type": "quote",
+        "required": false
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "amount",
+        "label": "合同总额",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "terms",
+        "label": "技术条款",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "children": [
+      "contractLine",
+      "plan",
+      "receipt",
+      "execution"
+    ],
+    "files": true
+  },
+  "contractLine": {
+    "title": "合同设备明细",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "productId",
+        "label": "产品",
+        "type": "products",
+        "required": true
+      },
+      {
+        "key": "qty",
+        "label": "数量",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "key": "price",
+        "label": "合同单价",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "inventoryId",
+        "label": "已预留的降库库存",
+        "type": "inventory",
+        "required": false
+      },
+      {
+        "key": "serial",
+        "label": "设备编号",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "parts",
+        "label": "零件配置",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "execution": {
+    "title": "合同执行动态",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "phase",
+        "label": "执行阶段",
+        "type": "select",
+        "required": true,
+        "options": {
+          "DESIGN": "设计",
+          "FACTORY": "加工",
+          "PROCUREMENT": "采购",
+          "ASSEMBLY": "装配",
+          "SHIP": "发货"
+        }
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "progress",
+        "label": "进度（%）",
+        "type": "integer",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "plan": {
+    "title": "应收计划",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "name",
+        "label": "阶段名",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "due",
+        "label": "应收日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "amount",
+        "label": "计划金额",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "receipt": {
+    "title": "回款记录",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "amount",
+        "label": "到账金额",
+        "type": "money",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "service": {
+    "title": "售后服务单",
+    "group": "service",
+    "mode": "flow",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "parentId",
+        "label": "主合同",
+        "type": "contract",
+        "required": true
+      },
+      {
+        "key": "category",
+        "label": "服务类型",
+        "type": "select",
+        "required": true,
+        "options": {
+          "FAULT": "故障处理",
+          "INSTALL": "安装调试",
+          "PAID": "有偿售后",
+          "WARRANTY": "无偿三包"
+        }
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "客户请求",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "children": [
+      "serviceLog",
+      "repair",
+      "returnPump"
+    ],
+    "files": true
+  },
+  "serviceLog": {
+    "title": "服务跟踪",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "处理经过",
+        "type": "textarea",
+        "required": true
+      }
+    ]
+  },
+  "repair": {
+    "title": "维修进度",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "parts",
+        "label": "换件清单",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "plan",
+        "label": "运行部计划",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "assembly",
+        "label": "扣套日期",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "shipment",
+        "label": "预计发货日",
+        "type": "date",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "files": true
+  },
+  "returnPump": {
+    "title": "返厂泵登记",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "serial",
+        "label": "设备编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "tracking",
+        "label": "收发货单号",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "equipment": {
+    "title": "设备档案",
+    "group": "service",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "parentId",
+        "label": "合同",
+        "type": "contract",
+        "required": true
+      },
+      {
+        "key": "productId",
+        "label": "产品",
+        "type": "products",
+        "required": true
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "params",
+        "label": "运行参数",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "parts",
+        "label": "零件配置",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "children": [
+      "maintenanceLog"
+    ],
+    "files": true
+  },
+  "maintenanceLog": {
+    "title": "设备维修履历",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "fault",
+        "label": "故障原因",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "solution",
+        "label": "解决方案",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "parts",
+        "label": "换件",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "supplier",
+        "label": "外供厂家",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "supplierModel",
+        "label": "外供型号",
+        "type": "text",
+        "required": false
+      }
+    ]
+  },
+  "maintenance": {
+    "title": "主动维护计划",
+    "group": "service",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "productId",
+        "label": "产品",
+        "type": "products",
+        "required": true
+      },
+      {
+        "key": "equipmentId",
+        "label": "具体设备",
+        "type": "equipment",
+        "required": false
+      },
+      {
+        "key": "due",
+        "label": "维护日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "维护内容",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "parts",
+        "label": "备件清单",
+        "type": "textarea",
+        "required": false
+      },
+      {
+        "key": "interval",
+        "label": "发货后维护间隔（天）",
+        "type": "integer",
+        "required": false
+      }
+    ]
+  },
+  "knowledge": {
+    "title": "维修经验",
+    "group": "service",
+    "mode": "owner",
+    "fields": [
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "productId",
+        "label": "产品",
+        "type": "products",
+        "required": true
+      },
+      {
+        "key": "fault",
+        "label": "问题",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "solution",
+        "label": "解决方案",
+        "type": "textarea",
+        "required": true
+      }
+    ]
+  },
+  "notice": {
+    "title": "公司信息发布",
+    "group": "publications",
+    "mode": "flow",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "category",
+        "label": "资料类别",
+        "type": "select",
+        "required": true,
+        "options": {
+          "PRODUCT": "新产品资料",
+          "TRAINING": "培训资料",
+          "POLICY": "公司政策"
+        }
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "正文",
+        "type": "textarea",
+        "required": true
+      }
+    ],
+    "files": true
+  },
+  "space": {
+    "title": "安装空间",
+    "group": "monitor",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "customerId",
+        "label": "客户",
+        "type": "customers",
+        "required": true
+      },
+      {
+        "key": "parentId",
+        "label": "上级空间",
+        "type": "space",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "meterType": {
+    "title": "表计模型",
+    "group": "monitor",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "unit",
+        "label": "单位",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "properties",
+        "label": "静态与检测属性",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "point": {
+    "title": "设备点位",
+    "group": "monitor",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "parentId",
+        "label": "设备",
+        "type": "equipment",
+        "required": true
+      },
+      {
+        "key": "spaceId",
+        "label": "安装区域",
+        "type": "space",
+        "required": true
+      },
+      {
+        "key": "meterTypeId",
+        "label": "表计模型",
+        "type": "meterType",
+        "required": true
+      },
+      {
+        "key": "unit",
+        "label": "单位",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "category",
+        "label": "点位类型",
+        "type": "select",
+        "required": true,
+        "options": {
+          "REAL": "实点",
+          "VIRTUAL": "虚点"
+        }
+      },
+      {
+        "key": "factor",
+        "label": "倍率",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "low",
+        "label": "报警下限",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "high",
+        "label": "报警上限",
+        "type": "decimal",
+        "required": false
+      },
+      {
+        "key": "formula",
+        "label": "公式（点位编号加权）",
+        "type": "text",
+        "required": false
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ],
+    "children": [
+      "reading"
+    ]
+  },
+  "reading": {
+    "title": "采集样本",
+    "group": "",
+    "mode": "child",
+    "fields": [
+      {
+        "key": "timestamp",
+        "label": "采集时间",
+        "type": "datetime-local",
+        "required": true
+      },
+      {
+        "key": "value",
+        "label": "原始值",
+        "type": "decimal",
+        "required": true
+      }
+    ]
+  },
+  "analysisModel": {
+    "title": "分析模型",
+    "group": "monitor",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "code",
+        "label": "编号",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "parentId",
+        "label": "设备",
+        "type": "equipment",
+        "required": true
+      },
+      {
+        "key": "pointIds",
+        "label": "分析点位",
+        "type": "point[]",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "备注",
+        "type": "textarea",
+        "required": false
+      }
+    ]
+  },
+  "expert": {
+    "title": "专家分析记录",
+    "group": "monitor",
+    "mode": "manager",
+    "fields": [
+      {
+        "key": "name",
+        "label": "名称",
+        "type": "text",
+        "required": true
+      },
+      {
+        "key": "parentId",
+        "label": "设备",
+        "type": "equipment",
+        "required": true
+      },
+      {
+        "key": "date",
+        "label": "日期",
+        "type": "date",
+        "required": true
+      },
+      {
+        "key": "note",
+        "label": "诊断意见",
+        "type": "textarea",
+        "required": true
+      },
+      {
+        "key": "source",
+        "label": "外部结果编号",
+        "type": "text",
+        "required": false
+      }
+    ]
+  }
+}
