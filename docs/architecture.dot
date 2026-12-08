@@ -1,0 +1,48 @@
+digraph Architecture {
+  graph [rankdir=TB, fontname="PingFang SC", bgcolor="#ffffff", pad="0.3", nodesep="0.35", ranksep="0.55"];
+  node [shape=box, style="rounded,filled", fontname="PingFang SC", fontsize=11, margin="0.16,0.10", penwidth=1.3];
+  edge [fontname="PingFang SC", fontsize=9.5, color="#475569", arrowsize=0.8];
+
+  subgraph cluster_fe {
+    label="表现层 · Vue 3 前后端分离 PC 端（Port 8091 · 零 JSP）";
+    style="rounded,filled"; fillcolor="#eff6ff"; color="#3b82f6"; fontcolor="#1e3a8a"; fontsize=12;
+    fe1 [label="经营驾驶舱与\nSVG 趋势图表", fillcolor="#ffffff", color="#2563eb"];
+    fe2 [label="4.1-4.5 营销/合同/\n价格本/应收账界面", fillcolor="#ffffff", color="#2563eb"];
+    fe3 [label="4.6-4.8 售后4S/\nIoT监视/办公界面", fillcolor="#ffffff", color="#2563eb"];
+    fe4 [label="AI 大模型智能中枢\n4大业务交互面板", fillcolor="#f3e8ff", color="#7c3aed"];
+  }
+
+  subgraph cluster_gw {
+    label="网关与切面层 · Spring MVC + 拦截器 + Spring AOP";
+    style="rounded,filled"; fillcolor="#f8fafc"; color="#64748b"; fontcolor="#0f172a"; fontsize=12;
+    gw1 [label="CORS 跨域配置\nWebConfig", fillcolor="#ffffff", color="#64748b"];
+    gw2 [label="Token 鉴权拦截器\nAuthInterceptor (RBAC)", fillcolor="#ffffff", color="#64748b"];
+    gw3 [label="全局异常处理\nGlobalExceptionHandler", fillcolor="#ffffff", color="#64748b"];
+    gw4 [label="AOP 审计日志切面\n@LogOperation", fillcolor="#ffffff", color="#64748b"];
+  }
+
+  subgraph cluster_biz {
+    label="核心业务服务层 · Spring Boot 3.5.7 Services (事务控制 @Transactional)";
+    style="rounded,filled"; fillcolor="#ecfdf5"; color="#10b981"; fontcolor="#065f46"; fontsize=12;
+    s1 [label="BaseInfoService\n4.1 客户/片区/调动/产品", fillcolor="#ffffff", color="#059669"];
+    s2 [label="SalesBusinessService\n4.2 来访/商机/报价/降库/投标", fillcolor="#ffffff", color="#059669"];
+    s3 [label="ContractReceivableService\n4.3合同审批 4.4价格本 4.5FIFO消账", fillcolor="#ffffff", color="#059669"];
+    s4 [label="AfterSalesIotService\n4.6三包售后/4S台账/远程IoT", fillcolor="#ffffff", color="#059669"];
+    s5 [label="OfficeService\n4.7公司发布 4.8去向/周报", fillcolor="#ffffff", color="#059669"];
+    s6 [label="AiAssistantService\nOpenAI兼容 + 本地领域降级引擎", fillcolor="#f3e8ff", color="#7c3aed"];
+  }
+
+  subgraph cluster_data {
+    label="持久层与外部集成 · Spring Data JPA + Hibernate 6.6 + MySQL 9 / 云端 LLM";
+    style="rounded,filled"; fillcolor="#fffbeb"; color="#f59e0b"; fontcolor="#92400e"; fontsize=12;
+    d1 [label="31 个 Spring Data JPA\nRepository 接口", fillcolor="#ffffff", color="#d97706"];
+    d2 [label="MySQL 关系数据库\n26 张核心业务表 (Port 3308)", fillcolor="#ffffff", color="#d97706"];
+    d3 [label="本地附件文件存储\nuploads/ (标书/样本/报告)", fillcolor="#ffffff", color="#d97706"];
+    d4 [label="云端大模型 REST API\nDeepSeek / 通义千问 / 智谱", fillcolor="#f3e8ff", color="#7c3aed"];
+  }
+
+  fe1 -> gw2; fe2 -> gw2; fe3 -> gw2; fe4 -> gw2;
+  gw2 -> s1; gw2 -> s2; gw2 -> s3; gw2 -> s4; gw2 -> s5; gw2 -> s6;
+  s1 -> d1; s2 -> d1; s3 -> d1; s4 -> d1; s5 -> d1; s6 -> d1;
+  d1 -> d2; s1 -> d3; s6 -> d4 [style=dashed, label="无Key自动降级"];
+}

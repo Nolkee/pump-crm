@@ -1,0 +1,43 @@
+digraph ER {
+  graph [rankdir=LR, fontname="PingFang SC", bgcolor="#ffffff", pad="0.25", nodesep="0.3", ranksep="0.5"];
+  node [shape=record, style=filled, fontname="PingFang SC", fontsize=9.5, fillcolor="#ffffff", color="#334155"];
+  edge [fontname="PingFang SC", fontsize=8.5, color="#475569"];
+
+  region [fillcolor="#eff6ff", label="{pms_sales_region (销售片区)|PK id\lregion_code (UK)\lregion_name (UK)\lparent_dept\lmanager_name\l}"];
+  user [fillcolor="#eff6ff", label="{pms_sys_user (系统与营销人员)|PK id\lusername (UK)\lreal_name / role\ldepartment\lFK region_id\l}"];
+  customer [fillcolor="#eff6ff", label="{pms_customer (客户档案)|PK id\lcustomer_name (UK)\lFK region_id\lindustry / buyer_type\lcredit_rating\l}"];
+  contact [fillcolor="#eff6ff", label="{pms_customer_contact (关键人物)|PK id\lFK customer_id\lname / title / phone\lrole_level\l}"];
+  product [fillcolor="#eff6ff", label="{pms_product (产品与呆滞库)|PK id\lcategory / model_code (UK)\lcaliber/power/flow/head\lbase_price / stagnant_price\lis_stagnant / clearance_status\l}"];
+
+  opp [fillcolor="#ecfdf5", label="{pms_sales_opportunity (销售机会)|PK id\lopp_code (UK)\lFK customer_id\lestimated_amount\lshared_region_names\lstatus (DRAFT/SUBMITTED...)\l}"];
+  bid [fillcolor="#ecfdf5", label="{pms_bid_record (投标管理)|PK id\lbid_code (UK)\lFK opportunity_id\lbid_price / approval_status\lbid_result / archived\l}"];
+  quote [fillcolor="#ecfdf5", label="{pms_sales_quote (销售报价)|PK id\lquote_code (UK)\lFK opportunity_id\ltotal_amount / final_amount\l}"];
+
+  contract [fillcolor="#fffbeb", label="{pms_sales_contract (销售合同)|PK id\lcontract_code (UK)\lFK customer_id / opportunity_id\ltotal_amount / approval_status\ldesign/proc/mach/asm_progress\l}"];
+  node_ap [fillcolor="#fffbeb", label="{pms_contract_approval_node|PK id\lFK contract_id\lstep_order / node_name\lapprover_name / status\l}"];
+  price [fillcolor="#fffbeb", label="{pms_price_book (分部门价格本)|PK id\lFK product_id\ldepartment (UK+product)\lunit_price / min_discount_price\l}"];
+  plan [fillcolor="#fef2f2", label="{pms_receivable_plan (应收计划)|PK id\lFK contract_id\lstage_name / due_date\lplanned_amount / received_amount\lstatus (OVERDUE/PAID...)\l}"];
+  pay [fillcolor="#fef2f2", label="{pms_receivable_payment (回款消账)|PK id\lFK contract_id\lamount / payment_date\loffset_detail (FIFO)\l}"];
+
+  ticket [fillcolor="#f3e8ff", label="{pms_service_ticket (售后工单)|PK id\lticket_code (UK)\lFK contract_id / customer_id\lservice_type / warranty_status\lstatus / evaluation_score\l}"];
+  equip [fillcolor="#f3e8ff", label="{pms_equipment_archive (4S设备台账)|PK id\lequipment_no (UK)\lFK contract_id\lmodel_code / external_vendor\l}"];
+  iot_cfg [fillcolor="#f3e8ff", label="{pms_iot_device_config (IoT配置)|PK id\lmeter_id (UK) / equipment_no\lpoint_mode / alarm_min / max\llatest_value / status\l}"];
+  iot_tel [fillcolor="#f3e8ff", label="{pms_iot_telemetry (遥测报警)|PK id\lFK device_config_id\lmetric_value / is_alarm\lrecorded_at\l}"];
+
+  region -> user [label="1:N"];
+  region -> customer [label="1:N"];
+  customer -> contact [label="1:N"];
+  customer -> opp [label="1:N"];
+  customer -> contract [label="1:N"];
+  opp -> quote [label="1:N"];
+  opp -> bid [label="1:N"];
+  opp -> contract [label="1:1 签约关闭"];
+  product -> price [label="1:N 分部门"];
+  contract -> node_ap [label="1:N 审批流"];
+  contract -> plan [label="1:N"];
+  contract -> pay [label="1:N FIFO消账"];
+  contract -> ticket [label="1:N"];
+  contract -> equip [label="1:N"];
+  equip -> iot_cfg [label="1:N 表计点位"];
+  iot_cfg -> iot_tel [label="1:N 时序数据"];
+}

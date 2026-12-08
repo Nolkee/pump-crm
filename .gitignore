@@ -1,0 +1,8 @@
+target/
+.runtime/
+uploads/
+.DS_Store
+._*
+*.log
+.idea/
+*.iml

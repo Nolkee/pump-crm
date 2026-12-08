@@ -1,0 +1,55 @@
+server:
+  port: ${PMS_SERVER_PORT:8090}
+  address: 0.0.0.0
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: PumpMarketingServiceSystem
+  datasource:
+    url: ${PMS_DB_URL:jdbc:mysql://127.0.0.1:3308/pump_marketing_2026?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&createDatabaseIfNotExist=true&allowPublicKeyRetrieval=true&useSSL=false}
+    username: ${PMS_DB_USER:root}
+    password: ${PMS_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 12
+      connection-timeout: 20000
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        jdbc:
+          time_zone: Asia/Shanghai
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 60MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+app:
+  upload-dir: ${PMS_UPLOAD_DIR:./uploads}
+  cors-allowed-origins: ${PMS_CORS_ORIGINS:*}
+  token-ttl: 43200000
+  ai:
+    api-base-url: ${PMS_AI_BASE_URL:https://api.deepseek.com/v1}
+    api-key: ${PMS_AI_API_KEY:}
+    model: ${PMS_AI_MODEL:deepseek-chat}
+    timeout-seconds: 25
+
+logging:
+  level:
+    root: INFO
+    edu.cju.pms: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
