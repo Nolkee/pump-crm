@@ -25,7 +25,13 @@ mysql_cli -e "CREATE DATABASE IF NOT EXISTS \`${PMS_DB_NAME}\` DEFAULT CHARACTER
 echo "    MySQL 就绪: ${PMS_DB_NAME}"
 
 echo "==> [2/4] 构建 Spring Boot 可执行包"
-if [[ ! -f "$PMS_JAR" ]]; then
+NEED_BUILD=0
+if [[ ! -f "$PMS_JAR" || "${1:-}" == "--rebuild" ]]; then
+  NEED_BUILD=1
+elif [[ -n "$(find src pom.xml -type f -newer "$PMS_JAR" 2>/dev/null | head -n 1)" ]]; then
+  NEED_BUILD=1
+fi
+if [[ "$NEED_BUILD" == "1" ]]; then
   find target -name '._*' -delete 2>/dev/null || true
   mvn -q -DskipTests package
 fi

@@ -86,6 +86,9 @@
           <excludes>
             <exclude>**/._*</exclude>
           </excludes>
+          <systemPropertyVariables>
+            <spring.classformat.ignore>true</spring.classformat.ignore>
+          </systemPropertyVariables>
         </configuration>
       </plugin>
       <plugin>

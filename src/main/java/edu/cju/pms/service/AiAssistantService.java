@@ -117,6 +117,46 @@ public class AiAssistantService {
         return chatLogRepo.findTop30ByOrderByCreatedAtDesc();
     }
 
+    public Map<String, Object> testConnection(AiConfig probe) {
+        AiConfig eff = getEffectiveConfig();
+        AiConfig cfg = new AiConfig();
+        cfg.setApiBaseUrl(probe != null && probe.getApiBaseUrl() != null && !probe.getApiBaseUrl().isBlank()
+                ? probe.getApiBaseUrl().trim() : eff.getApiBaseUrl());
+        cfg.setModelName(probe != null && probe.getModelName() != null && !probe.getModelName().isBlank()
+                ? probe.getModelName().trim() : eff.getModelName());
+        String key = (probe != null && probe.getApiKey() != null && !probe.getApiKey().equals("********"))
+                ? probe.getApiKey().trim() : eff.getApiKey();
+        cfg.setApiKey(key);
+        cfg.setTemperature(0.1);
+
+        long t0 = System.currentTimeMillis();
+        if (key == null || key.isBlank()) {
+            return Map.of(
+                    "connected", false,
+                    "mode", "FALLBACK",
+                    "latencyMs", System.currentTimeMillis() - t0,
+                    "message", "未填写云端 API Key，系统将使用内置重泵领域智能引擎（完全离线可用）。"
+            );
+        }
+        try {
+            String reply = callOpenAiCompatible(cfg, "请简短回复OK", "连通性测试");
+            return Map.of(
+                    "connected", true,
+                    "mode", "LLM",
+                    "model", cfg.getModelName(),
+                    "latencyMs", System.currentTimeMillis() - t0,
+                    "message", "云端大模型连通成功！模型响应：" + (reply != null && reply.length() > 60 ? reply.substring(0, 60) + "..." : reply)
+            );
+        } catch (Exception e) {
+            return Map.of(
+                    "connected", false,
+                    "mode", "FALLBACK",
+                    "latencyMs", System.currentTimeMillis() - t0,
+                    "message", "云端连接失败（" + e.getMessage() + "），调用时将自动降级至内置领域引擎。"
+            );
+        }
+    }
+
     /**
      * 场景一：AI 智能选型与呆滞库降库顾问
      */

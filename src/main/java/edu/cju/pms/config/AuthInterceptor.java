@@ -28,7 +28,8 @@ public class AuthInterceptor implements HandlerInterceptor {
         String uri = req.getRequestURI();
         if (!uri.startsWith("/api/")
                 || uri.equals("/api/health")
-                || uri.startsWith("/api/auth/")
+                || uri.equals("/api/auth/login")
+                || uri.equals("/api/auth/logout")
                 || uri.startsWith("/api/files/download/")) {
             return true;
         }

@@ -41,6 +41,11 @@ public class AiController {
         return getConfig();
     }
 
+    @PostMapping("/test-connection")
+    public Result<Map<String, Object>> testConnection(@RequestBody(required = false) AiConfig probe) {
+        return Result.ok(aiService.testConnection(probe));
+    }
+
     @PostMapping("/clearance-match")
     @LogOperation(module = "AI智能选型降库", action = "调用AI呆滞库选型推荐")
     public Result<Map<String, Object>> matchClearance(@RequestBody Map<String, Object> req) {

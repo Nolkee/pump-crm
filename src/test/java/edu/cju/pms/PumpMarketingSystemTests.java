@@ -200,6 +200,89 @@ class PumpMarketingSystemTests {
     }
 
     @Test
+    void testAuthMeAndAiTestConnection() throws Exception {
+        mockMvc.perform(get("/api/auth/me").header("X-Auth-Token", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.username").value("admin"))
+                .andExpect(jsonPath("$.data.realName").value("殷佳斌"));
+
+        mockMvc.perform(post("/api/ai/test-connection")
+                        .header("X-Auth-Token", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.mode").value("FALLBACK"));
+    }
+
+    @Test
+    void testBatchStaffTransferContractApprovalAndPriceUniqueness() throws Exception {
+        // 4.1.2 批量调动营销人员
+        mockMvc.perform(post("/api/base/staff/transfer")
+                        .header("X-Auth-Token", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "userIds", List.of(3),
+                                "targetRegionId", 2,
+                                "reason", "单元测试调动"
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].toRegionName").value("华东片区"));
+
+        // 4.3 合同创建 + 提交三级审批 + 逐级通过
+        MvcResult cRes = mockMvc.perform(post("/api/contracts")
+                        .header("X-Auth-Token", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "contractName", "单测三级审批合同",
+                                "customerId", 1,
+                                "deptName", "销售处",
+                                "totalAmount", 300000
+                        ))))
+                .andExpect(status().isOk())
+                .andReturn();
+        long contractId = objectMapper.readTree(cRes.getResponse().getContentAsString()).path("data").path("id").asLong();
+
+        MvcResult nodesRes = mockMvc.perform(post("/api/contracts/" + contractId + "/submit-approval")
+                        .header("X-Auth-Token", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data", hasSize(3)))
+                .andReturn();
+        JsonNode nodes = objectMapper.readTree(nodesRes.getResponse().getContentAsString()).path("data");
+        for (int i = 0; i < nodes.size(); i++) {
+            long nodeId = nodes.get(i).path("id").asLong();
+            mockMvc.perform(post("/api/contracts/" + contractId + "/approve/" + nodeId)
+                            .header("X-Auth-Token", adminToken)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(objectMapper.writeValueAsString(Map.of("approved", true, "comment", "同意"))))
+                    .andExpect(status().isOk());
+        }
+
+        // 4.4 同部门同产品重复价格拦截
+        mockMvc.perform(post("/api/price-book")
+                        .header("X-Auth-Token", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "productId", 1, "department", "销售处", "unitPrice", 680000
+                        ))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(400));
+
+        // 4.7 公告浏览计数 + 4.8 周报领导批阅
+        mockMvc.perform(get("/api/office/notices/1").header("X-Auth-Token", adminToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.viewCount", greaterThanOrEqualTo(19)));
+
+        mockMvc.perform(post("/api/office/weekly-reports/2/review")
+                        .header("X-Auth-Token", adminToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of("leaderComment", "已阅，干得漂亮"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("REVIEWED"));
+    }
+
+    @Test
     void testAiFourBusinessScenesWithFallback() throws Exception {
         // 1. AI 呆滞库智能选型
         mockMvc.perform(post("/api/ai/clearance-match")
