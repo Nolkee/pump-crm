@@ -1,0 +1,28 @@
+digraph ER {
+  graph [rankdir=LR, fontname="Songti SC", bgcolor="#ffffff", pad="0.2", nodesep="0.28", ranksep="0.45"];
+  node [shape=record, style=filled, fillcolor="#ffffff", color="#111111", fontcolor="#000000", fontname="Songti SC", fontsize=9.2, penwidth=1.0];
+  edge [fontname="Songti SC", fontsize=8.5, color="#222222"];
+
+  region [label="{pms_sales_region (销售片区)|PK id\lregion_code (UK)\lregion_name (UK)\lparent_dept\lmanager_name\l}"];
+  user [label="{pms_sys_user (人员与账号)|PK id\lusername (UK)\lreal_name / role\ldepartment / position\lFK region_id\l}"];
+  transfer [label="{pms_region_transfer_log (调动记录)|PK id\lFK user_id\lfrom_region_name\lto_region_name\ltransfer_time\l}"];
+  customer [label="{pms_customer (客户档案)|PK id\lcustomer_name (UK)\lFK region_id\lindustry / buyer_type\lcredit_rating\l}"];
+  contact [label="{pms_customer_contact (关键人物)|PK id\lFK customer_id\lname / title / phone\lrole_level\l}"];
+  visit [label="{pms_customer_visit (客户来访)|PK id\lFK customer_id\lcompany_name\lvisit_date / purpose\l}"];
+  product [label="{pms_product (产品与呆滞库)|PK id\lcategory / model_code (UK)\lcaliber/power/flow/head\lmaterial / base_price\lis_stagnant / clearance_status\l}"];
+  opp [label="{pms_sales_opportunity (销售机会)|PK id\lopp_code (UK)\lFK customer_id\lestimated_amount\lshared_region_names\lstatus\l}"];
+  track [label="{pms_opportunity_track (机会跟踪)|PK id\lFK opportunity_id\lstage / content\lnext_plan / track_time\l}"];
+  quote [label="{pms_sales_quote (销售报价)|PK id\lquote_code (UK)\lFK opportunity_id\ltotal_amount / final_amount\l}"];
+  bid [label="{pms_bid_record (投标记录)|PK id\lbid_code (UK)\lFK opportunity_id\lbid_price / approval_status\lbid_result / archived\l}"];
+
+  region -> user [label="1:N"];
+  user -> transfer [label="1:N"];
+  region -> customer [label="1:N"];
+  customer -> contact [label="1:N"];
+  customer -> visit [label="1:N"];
+  customer -> opp [label="1:N"];
+  opp -> track [label="1:N"];
+  opp -> quote [label="1:N"];
+  opp -> bid [label="1:N"];
+  product -> quote [label="N:M (items_json)", style=dashed];
+}

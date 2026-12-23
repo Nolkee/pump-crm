@@ -1,0 +1,49 @@
+digraph Architecture {
+  graph [rankdir=TB, fontname="Songti SC", bgcolor="#ffffff", pad="0.25", nodesep="0.32", ranksep="0.48"];
+  node [shape=box, style="filled", fillcolor="#ffffff", color="#111111", fontcolor="#000000", fontname="Songti SC", fontsize=10.5, margin="0.14,0.08", penwidth=1.0];
+  edge [fontname="Songti SC", fontsize=9, color="#222222", arrowsize=0.75];
+
+  subgraph cluster_fe {
+    label="表现层（Vue 3 前后端分离 PC 端，端口 8091）";
+    style="solid"; color="#333333"; fontcolor="#000000"; fontsize=11;
+    fe1 [label="登录与经营总览"];
+    fe2 [label="4.1 基本信息管理\n客户 / 团队片区 / 产品"];
+    fe3 [label="4.2 销售管理\n来访 / 商机 / 报价 / 降库 / 投标"];
+    fe4 [label="4.3-4.8 合同/价格/应收\n售后/发布/日常模块"];
+    fe5 [label="大模型辅助功能\n选型 / 赢率 / 诊断 / 问答"];
+  }
+
+  subgraph cluster_gw {
+    label="接口与切面层（Spring MVC + 拦截器 + Spring AOP，端口 8090）";
+    style="solid"; color="#333333"; fontcolor="#000000"; fontsize=11;
+    gw1 [label="WebConfig\nCORS 跨域配置"];
+    gw2 [label="AuthInterceptor\nX-Auth-Token 鉴权"];
+    gw3 [label="GlobalExceptionHandler\n统一异常处理"];
+    gw4 [label="OperationLogAspect\n@LogOperation 审计日志"];
+  }
+
+  subgraph cluster_biz {
+    label="业务逻辑层（Spring Boot 3.5.7 Services）";
+    style="solid"; color="#333333"; fontcolor="#000000"; fontsize=11;
+    s1 [label="BaseInfoService\n4.1 基本信息"];
+    s2 [label="SalesBusinessService\n4.2 销售管理"];
+    s3 [label="ContractReceivableService\n4.3-4.5 合同/价格/应收"];
+    s4 [label="AfterSalesIotService\n4.6 售后与远程监测"];
+    s5 [label="OfficeService\n4.7-4.8 发布与日常"];
+    s6 [label="AiAssistantService\n大模型与本地规则引擎"];
+  }
+
+  subgraph cluster_data {
+    label="数据持久层与外部服务（Spring Data JPA + MySQL 9）";
+    style="solid"; color="#333333"; fontcolor="#000000"; fontsize=11;
+    d1 [label="Spring Data JPA Repositories\n（31 个持久化接口）"];
+    d2 [label="MySQL 9 数据库\n（26 张业务表，端口 3308）"];
+    d3 [label="本地文件存储\nuploads/"];
+    d4 [label="OpenAI 兼容大模型 API"];
+  }
+
+  fe1 -> gw2; fe2 -> gw2; fe3 -> gw2; fe4 -> gw2; fe5 -> gw2;
+  gw2 -> s1; gw2 -> s2; gw2 -> s3; gw2 -> s4; gw2 -> s5; gw2 -> s6;
+  s1 -> d1; s2 -> d1; s3 -> d1; s4 -> d1; s5 -> d1; s6 -> d1;
+  d1 -> d2; s1 -> d3; s6 -> d4 [style=dashed];
+}
