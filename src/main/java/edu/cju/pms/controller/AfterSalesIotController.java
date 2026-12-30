@@ -71,8 +71,8 @@ public class AfterSalesIotController {
     @PostMapping("/tickets/{id}/evaluate")
     @LogOperation(module = "售后评价", action = "提交客户评价并关闭工单")
     public Result<ServiceTicket> evaluate(@PathVariable Long id, @RequestBody Map<String, Object> body) {
-        Integer score = body.get("score") == null ? 5 : ((Number) body.get("score")).intValue();
-        String comment = body.get("comment") == null ? "" : String.valueOf(body.get("comment"));
+        Integer score = parseStrictInt(body == null ? null : body.get("score"), "满意度评分");
+        String comment = (body == null || body.get("comment") == null) ? "" : String.valueOf(body.get("comment"));
         return Result.ok(service.evaluateAndClose(id, score, comment));
     }
 
@@ -139,8 +139,8 @@ public class AfterSalesIotController {
     @PostMapping("/iot/telemetry")
     @LogOperation(module = "远程状态采集", action = "录入/采集遥测数据")
     public Result<IotTelemetry> recordTelemetry(@RequestBody Map<String, Object> body) {
-        Long cfgId = ((Number) body.get("deviceConfigId")).longValue();
-        Double val = ((Number) body.get("value")).doubleValue();
+        Long cfgId = parseStrictLong(body == null ? null : body.get("deviceConfigId"), "表计配置ID");
+        Double val = parseStrictDouble(body == null ? null : body.get("value"), "采集数值");
         return Result.ok(service.recordTelemetry(cfgId, val));
     }
 
@@ -148,5 +148,65 @@ public class AfterSalesIotController {
     public Result<Map<String, Object>> iotAnalytics(@RequestParam(required = false) String equipmentNo,
                                                     @RequestParam(defaultValue = "HOUR") String granularity) {
         return Result.ok(service.getIotAnalytics(equipmentNo, granularity));
+    }
+
+    private Integer parseStrictInt(Object raw, String fieldName) {
+        if (raw == null) {
+            throw new edu.cju.pms.common.BizException(400, fieldName + "不能为空");
+        }
+        if (raw instanceof Integer i) return i;
+        if (raw instanceof Long l) {
+            if (l < Integer.MIN_VALUE || l > Integer.MAX_VALUE) {
+                throw new edu.cju.pms.common.BizException(400, fieldName + "超出整数范围");
+            }
+            return l.intValue();
+        }
+        if (raw instanceof Number n) {
+            double d = n.doubleValue();
+            if (!Double.isFinite(d) || d != Math.rint(d)) {
+                throw new edu.cju.pms.common.BizException(400, fieldName + "必须为整数");
+            }
+            return (int) d;
+        }
+        throw new edu.cju.pms.common.BizException(400, fieldName + "格式不正确，必须为整数");
+    }
+
+    private Long parseStrictLong(Object raw, String fieldName) {
+        if (raw == null) {
+            throw new edu.cju.pms.common.BizException(400, fieldName + "不能为空");
+        }
+        if (raw instanceof Integer i) return i.longValue();
+        if (raw instanceof Long l) return l;
+        if (raw instanceof Number n) {
+            double d = n.doubleValue();
+            if (!Double.isFinite(d) || d != Math.rint(d)) {
+                throw new edu.cju.pms.common.BizException(400, fieldName + "必须为整数");
+            }
+            return (long) d;
+        }
+        if (raw instanceof String s && !s.isBlank()) {
+            try { return Long.parseLong(s.trim()); } catch (NumberFormatException ignored) {}
+        }
+        throw new edu.cju.pms.common.BizException(400, fieldName + "格式不正确");
+    }
+
+    private Double parseStrictDouble(Object raw, String fieldName) {
+        if (raw == null) {
+            throw new edu.cju.pms.common.BizException(400, fieldName + "不能为空");
+        }
+        double d;
+        if (raw instanceof Number n) {
+            d = n.doubleValue();
+        } else if (raw instanceof String s && !s.isBlank()) {
+            try { d = Double.parseDouble(s.trim()); } catch (NumberFormatException e) {
+                throw new edu.cju.pms.common.BizException(400, fieldName + "必须为有效数字");
+            }
+        } else {
+            throw new edu.cju.pms.common.BizException(400, fieldName + "必须为有效数字");
+        }
+        if (!Double.isFinite(d)) {
+            throw new edu.cju.pms.common.BizException(400, fieldName + "必须为有限数值");
+        }
+        return d;
     }
 }

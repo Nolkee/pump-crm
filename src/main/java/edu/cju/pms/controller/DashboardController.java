@@ -23,6 +23,7 @@ public class DashboardController {
     private final SalesOpportunityRepository oppRepo;
     private final SalesContractRepository contractRepo;
     private final ReceivablePlanRepository planRepo;
+    private final ReceivablePaymentRepository paymentRepo;
     private final ServiceTicketRepository ticketRepo;
     private final IotTelemetryRepository telemetryRepo;
     private final CompanyNoticeRepository noticeRepo;
@@ -33,6 +34,7 @@ public class DashboardController {
                                SalesOpportunityRepository oppRepo,
                                SalesContractRepository contractRepo,
                                ReceivablePlanRepository planRepo,
+                               ReceivablePaymentRepository paymentRepo,
                                ServiceTicketRepository ticketRepo,
                                IotTelemetryRepository telemetryRepo,
                                CompanyNoticeRepository noticeRepo) {
@@ -42,6 +44,7 @@ public class DashboardController {
         this.oppRepo = oppRepo;
         this.contractRepo = contractRepo;
         this.planRepo = planRepo;
+        this.paymentRepo = paymentRepo;
         this.ticketRepo = ticketRepo;
         this.telemetryRepo = telemetryRepo;
         this.noticeRepo = noticeRepo;
@@ -57,14 +60,17 @@ public class DashboardController {
         BigDecimal contractTotal = contracts.stream()
                 .map(c -> c.getTotalAmount() == null ? BigDecimal.ZERO : c.getTotalAmount())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal receivedTotal = plans.stream()
-                .map(p -> p.getReceivedAmount() == null ? BigDecimal.ZERO : p.getReceivedAmount())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal receivedTotal = paymentRepo.sumAllAmount();
+        if (receivedTotal == null) receivedTotal = BigDecimal.ZERO;
         LocalDate today = LocalDate.now();
         BigDecimal overdueTotal = plans.stream()
-                .filter(p -> p.getDueDate() != null && p.getDueDate().isBefore(today)
-                        && p.getReceivedAmount().compareTo(p.getPlannedAmount()) < 0)
-                .map(p -> p.getPlannedAmount().subtract(p.getReceivedAmount()))
+                .filter(p -> {
+                    BigDecimal planned = p.getPlannedAmount() == null ? BigDecimal.ZERO : p.getPlannedAmount();
+                    BigDecimal received = p.getReceivedAmount() == null ? BigDecimal.ZERO : p.getReceivedAmount();
+                    return p.getDueDate() != null && p.getDueDate().isBefore(today) && received.compareTo(planned) < 0;
+                })
+                .map(p -> (p.getPlannedAmount() == null ? BigDecimal.ZERO : p.getPlannedAmount())
+                        .subtract(p.getReceivedAmount() == null ? BigDecimal.ZERO : p.getReceivedAmount()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         long stagnantAvailable = productRepo.findByIsStagnantTrueAndClearanceStatusOrderByIdDesc("AVAILABLE").size();

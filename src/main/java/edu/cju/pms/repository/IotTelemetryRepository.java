@@ -8,5 +8,6 @@ public interface IotTelemetryRepository extends JpaRepository<IotTelemetry, Long
     List<IotTelemetry> findByDeviceConfigIdOrderByRecordedAtAsc(Long deviceConfigId);
     List<IotTelemetry> findByEquipmentNoOrderByRecordedAtAsc(String equipmentNo);
     List<IotTelemetry> findTop50ByIsAlarmTrueOrderByRecordedAtDesc();
+    List<IotTelemetry> findTop50ByEquipmentNoAndIsAlarmTrueOrderByRecordedAtDesc(String equipmentNo);
     List<IotTelemetry> findTop200ByOrderByRecordedAtDesc();
 }

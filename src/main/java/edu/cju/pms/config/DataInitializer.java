@@ -23,7 +23,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -103,6 +105,8 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (userRepo.count() > 0) {
+            ensureTechReviewerAndSyncNodes();
+            ensureHistoricalIotAndSeedPayments();
             return;
         }
         log.info("初始化重庆水泵厂营销及服务一体化管理系统演示数据...");
@@ -116,6 +120,7 @@ public class DataInitializer implements CommandLineRunner {
         // 2. 系统账号与营销/售后人员
         String pwd = AuthService.sha256("123456");
         SysUser uAdmin = saveUser("admin", pwd, "殷佳斌", "ADMIN", "市场部", rSw, "男", LocalDate.of(1998, 5, 16), "13800138001", "市场部总监/系统管理员");
+        saveUser("tech", pwd, "李建国", "TECH_REVIEWER", "技术部", rSw, "男", LocalDate.of(1984, 4, 10), "13800138007", "技术与价格评审专家");
         SysUser uMgr = saveUser("manager", pwd, "张明远", "REGION_MANAGER", "销售处", rSw, "男", LocalDate.of(1986, 8, 22), "13800138002", "西南片区负责人");
         SysUser uSales = saveUser("sales", pwd, "刘思涵", "SALES", "销售处", rSw, "女", LocalDate.of(1995, 3, 11), "13800138003", "高级营销经理");
         SysUser uSales2 = saveUser("sales2", pwd, "周凯文", "SALES", "成套处", rEc, "男", LocalDate.of(1993, 11, 4), "13800138004", "成套项目经理");
@@ -223,7 +228,7 @@ public class DataInitializer implements CommandLineRunner {
         ht1.setCreatorName("刘思涵");
         ht1 = contractRepo.save(ht1);
         saveApprovalNode(ht1.getId(), 1, "片区经理初审", "张明远", "REGION_MANAGER", "APPROVED", "客户资信AAA，价格合规");
-        saveApprovalNode(ht1.getId(), 2, "技术与价格评审", "李建国", "ADMIN", "APPROVED", "交期满足总装排产计划");
+        saveApprovalNode(ht1.getId(), 2, "技术与价格评审", "李建国", "TECH_REVIEWER", "APPROVED", "交期满足总装排产计划");
         saveApprovalNode(ht1.getId(), 3, "市场部总监终审", "殷佳斌", "ADMIN", "APPROVED", "同意签订执行");
 
         SalesContract ht2 = new SalesContract();
@@ -250,7 +255,7 @@ public class DataInitializer implements CommandLineRunner {
         ht2.setCreatorName("周凯文");
         ht2 = contractRepo.save(ht2);
         saveApprovalNode(ht2.getId(), 1, "片区经理初审", "陈志强", "REGION_MANAGER", "APPROVED", "同意");
-        saveApprovalNode(ht2.getId(), 2, "技术与价格评审", "李建国", "ADMIN", "APPROVED", "同意");
+        saveApprovalNode(ht2.getId(), 2, "技术与价格评审", "李建国", "TECH_REVIEWER", "APPROVED", "同意");
         saveApprovalNode(ht2.getId(), 3, "市场部总监终审", "殷佳斌", "ADMIN", "APPROVED", "同意签订");
 
         SalesContract ht3 = new SalesContract();
@@ -273,7 +278,7 @@ public class DataInitializer implements CommandLineRunner {
         ht3.setCreatorName("张明远");
         ht3 = contractRepo.save(ht3);
         saveApprovalNode(ht3.getId(), 1, "片区经理初审", "王海峰", "REGION_MANAGER", "APPROVED", "客户急需备机，建议加急审批");
-        saveApprovalNode(ht3.getId(), 2, "技术与价格评审", "殷佳斌", "ADMIN", "PENDING", null);
+        saveApprovalNode(ht3.getId(), 2, "技术与价格评审", "李建国", "TECH_REVIEWER", "PENDING", null);
         saveApprovalNode(ht3.getId(), 3, "市场部总监终审", "殷佳斌", "ADMIN", "PENDING", null);
 
         // 10. 4.5 应收账计划与回款（含一笔已逾期、一笔即将到期，便于展示提醒与自动消账）
@@ -297,6 +302,18 @@ public class DataInitializer implements CommandLineRunner {
         pay1.setOperatorName("刘思涵");
         pay1.setOffsetDetail("首付款(30%)消账¥408000；进度款(40%)消账¥300000");
         paymentRepo.save(pay1);
+
+        ReceivablePayment pay2 = new ReceivablePayment();
+        pay2.setContractId(ht2.getId());
+        pay2.setContractCode(ht2.getContractCode());
+        pay2.setCustomerName(ht2.getCustomerName());
+        pay2.setAmount(new BigDecimal("288000"));
+        pay2.setPaymentDate(LocalDate.now().minusDays(30));
+        pay2.setPaymentMethod("银行电汇");
+        pay2.setVoucherNo("PZ-20261125-02");
+        pay2.setOperatorName("周凯文");
+        pay2.setOffsetDetail("预付款(30%)消账¥288000");
+        paymentRepo.save(pay2);
 
         // 11. 4.6 售后服务、4S设备台账、保养计划、经验库、返厂泵、远程IoT
         EquipmentArchive eq1 = saveEquip("CQ-PUMP-2026-001", "高压锅炉给水泵", "珞璜#1机主给水泵A", "DG360-185X10", ht1, LocalDate.now().minusDays(120), LocalDate.now().plusDays(420), "华能珞璜电厂1号汽机房0米层", "额定流量360m³/h,扬程1850m,转速2980rpm", "2Cr13平衡盘,集装式机封,SKF轴承", "运行平稳，累计2100小时例行紧固过一次机封压盖", "丹东克隆密封厂", "KL-150-D", "RUNNING");
@@ -382,6 +399,27 @@ public class DataInitializer implements CommandLineRunner {
         IotDeviceConfig ic4 = saveIotCfg("镇海炼化/加氢车间二区/进料泵B", c2.getCustomerName(), eq2.getEquipmentNo(), eq2.getEquipmentName(), "MTR-ZH-VIB-02", "VIBRATION", "mm/s", "PT_ZH_002", "轴承座水平振动", "REAL", null, 0.0, 4.5, "石化高温泵预警模型", 5.2, "ALARM");
         IotDeviceConfig ic5 = saveIotCfg("华能珞璜电厂/1号汽机房/主给水泵A", c1.getCustomerName(), eq1.getEquipmentNo(), eq1.getEquipmentName(), "MTR-LH-EFF-V1", "CURRENT", "%", "PT_LH_EFF", "机组综合运行效率(虚点)", "VIRTUAL", "(PT_LH_001 * PT_LH_002) / 36.7 * 0.85", 72.0, 95.0, "火电给水泵监测模型", 84.2, "NORMAL");
 
+        // 先写入近5天历史遥测数据（每天2个采样点），用于体现“按天聚合”与“按小时聚合”的真实趋势差异
+        double[] histFlow = {345.2, 348.6, 350.4, 353.8, 356.1};
+        double[] histPres = {18.1, 18.3, 18.4, 18.6, 18.7};
+        double[] histTemp = {59.5, 61.8, 63.6, 65.4, 67.2};
+        double[] histVib  = {2.3, 2.5, 2.7, 2.9, 3.1};
+        for (int d = 5; d >= 1; d--) {
+            LocalDate day = LocalDate.now().minusDays(d);
+            int idx = 5 - d;
+            LocalDateTime am = day.atTime(10, 0);
+            LocalDateTime pm = day.atTime(16, 0);
+            saveTelemetry(ic1, histFlow[idx] - 1.2, false, null, am);
+            saveTelemetry(ic1, histFlow[idx] + 1.2, false, null, pm);
+            saveTelemetry(ic2, histPres[idx] - 0.1, false, null, am);
+            saveTelemetry(ic2, histPres[idx] + 0.1, false, null, pm);
+            saveTelemetry(ic3, histTemp[idx] - 0.6, false, null, am);
+            saveTelemetry(ic3, histTemp[idx] + 0.6, false, null, pm);
+            saveTelemetry(ic4, histVib[idx] - 0.1, false, null, am);
+            saveTelemetry(ic4, histVib[idx] + 0.1, false, null, pm);
+        }
+
+        // 再写入最近8小时逐小时遥测数据（含正常与越限报警点）
         double[] flowVals = {352.1, 355.4, 360.2, 358.8, 361.5, 356.9, 359.0, 358.6};
         double[] presVals = {18.6, 18.7, 19.0, 18.8, 19.1, 18.8, 18.9, 18.9};
         double[] tempVals = {66.2, 68.5, 70.1, 72.4, 74.0, 75.8, 77.2, 78.4};
@@ -444,6 +482,84 @@ public class DataInitializer implements CommandLineRunner {
         log.info("演示数据初始化完成！");
     }
 
+    private void ensureTechReviewerAndSyncNodes() {
+        if (userRepo.findByUsername("tech").isEmpty()) {
+            SalesRegion defaultRegion = regionRepo.findAll().stream().findFirst().orElse(null);
+            saveUser("tech", AuthService.sha256("123456"), "李建国", "TECH_REVIEWER", "技术部",
+                    defaultRegion, "男", LocalDate.of(1984, 4, 10), "13800138007", "技术与价格评审专家");
+            log.info("已自动补录技术评审账号: tech (李建国 / TECH_REVIEWER)");
+        }
+        List<ContractApprovalNode> allNodes = approvalRepo.findAll();
+        for (ContractApprovalNode node : allNodes) {
+            if ("技术与价格评审".equals(node.getNodeName())
+                    && "PENDING".equals(node.getStatus())
+                    && !"TECH_REVIEWER".equals(node.getApproverRole())) {
+                node.setApproverName("李建国");
+                node.setApproverRole("TECH_REVIEWER");
+                approvalRepo.save(node);
+            }
+        }
+    }
+
+    private void ensureHistoricalIotAndSeedPayments() {
+        // 1. 若旧库中仅存最近8小时遥测数据（无昨天及更早的历史数据），自动幂等补齐近5天历史遥测，确保天/小时粒度对比明显
+        LocalDateTime startOfToday = LocalDate.now().atStartOfDay();
+        boolean hasPastDayTelemetry = telemetryRepo.findAll().stream()
+                .anyMatch(t -> t.getRecordedAt() != null && t.getRecordedAt().isBefore(startOfToday.minusHours(12)));
+        if (!hasPastDayTelemetry) {
+            Map<String, IotDeviceConfig> byMeter = new java.util.HashMap<>();
+            iotConfigRepo.findAll().forEach(c -> {
+                if (c.getMeterId() != null) byMeter.put(c.getMeterId(), c);
+            });
+            IotDeviceConfig ic1 = byMeter.get("MTR-LH-FLOW-01");
+            IotDeviceConfig ic2 = byMeter.get("MTR-LH-PRES-02");
+            IotDeviceConfig ic3 = byMeter.get("MTR-ZH-TEMP-01");
+            IotDeviceConfig ic4 = byMeter.get("MTR-ZH-VIB-02");
+            if (ic1 != null && ic2 != null && ic3 != null && ic4 != null) {
+                double[] histFlow = {345.2, 348.6, 350.4, 353.8, 356.1};
+                double[] histPres = {18.1, 18.3, 18.4, 18.6, 18.7};
+                double[] histTemp = {59.5, 61.8, 63.6, 65.4, 67.2};
+                double[] histVib  = {2.3, 2.5, 2.7, 2.9, 3.1};
+                for (int d = 5; d >= 1; d--) {
+                    LocalDate day = LocalDate.now().minusDays(d);
+                    int idx = 5 - d;
+                    LocalDateTime am = day.atTime(10, 0);
+                    LocalDateTime pm = day.atTime(16, 0);
+                    saveTelemetry(ic1, histFlow[idx] - 1.2, false, null, am);
+                    saveTelemetry(ic1, histFlow[idx] + 1.2, false, null, pm);
+                    saveTelemetry(ic2, histPres[idx] - 0.1, false, null, am);
+                    saveTelemetry(ic2, histPres[idx] + 0.1, false, null, pm);
+                    saveTelemetry(ic3, histTemp[idx] - 0.6, false, null, am);
+                    saveTelemetry(ic3, histTemp[idx] + 0.6, false, null, pm);
+                    saveTelemetry(ic4, histVib[idx] - 0.1, false, null, am);
+                    saveTelemetry(ic4, histVib[idx] + 0.1, false, null, pm);
+                }
+                log.info("已为已有数据库幂等补齐近5天远程IoT历史遥测数据");
+            }
+        }
+
+        // 2. 若旧库中合同 HT-2026-002 缺少对应的28.8万预付款流水，自动补齐
+        contractRepo.findAll().stream()
+                .filter(c -> "HT-2026-002".equals(c.getContractCode()))
+                .findFirst()
+                .ifPresent(ht2 -> {
+                    if (paymentRepo.findByContractIdOrderByPaymentDateDesc(ht2.getId()).isEmpty()) {
+                        ReceivablePayment pay2 = new ReceivablePayment();
+                        pay2.setContractId(ht2.getId());
+                        pay2.setContractCode(ht2.getContractCode());
+                        pay2.setCustomerName(ht2.getCustomerName());
+                        pay2.setAmount(new BigDecimal("288000"));
+                        pay2.setPaymentDate(LocalDate.now().minusDays(30));
+                        pay2.setPaymentMethod("银行电汇");
+                        pay2.setVoucherNo("PZ-20261125-02");
+                        pay2.setOperatorName("周凯文");
+                        pay2.setOffsetDetail("预付款(30%)消账¥288000");
+                        paymentRepo.save(pay2);
+                        log.info("已为已有数据库幂等补齐 HT-2026-002 的 28.8 万预付款回款流水");
+                    }
+                });
+    }
+
     private SalesRegion saveRegion(String code, String name, String dept, String mgr, String desc) {
         SalesRegion r = new SalesRegion();
         r.setRegionCode(code); r.setRegionName(name); r.setParentDept(dept); r.setManagerName(mgr); r.setDescription(desc);
@@ -454,7 +570,11 @@ public class DataInitializer implements CommandLineRunner {
                              SalesRegion r, String gender, LocalDate bd, String phone, String pos) {
         SysUser u = new SysUser();
         u.setUsername(username); u.setPasswordHash(pwdHash); u.setRealName(realName); u.setRole(role);
-        u.setDepartment(dept); u.setRegionId(r.getId()); u.setRegionName(r.getRegionName());
+        u.setDepartment(dept);
+        if (r != null) {
+            u.setRegionId(r.getId());
+            u.setRegionName(r.getRegionName());
+        }
         u.setGender(gender); u.setBirthday(bd); u.setPhone(phone); u.setPosition(pos);
         return userRepo.save(u);
     }

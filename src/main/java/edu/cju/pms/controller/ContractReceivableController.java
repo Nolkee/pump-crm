@@ -82,6 +82,7 @@ public class ContractReceivableController {
     }
 
     @DeleteMapping("/price-book/{id}")
+    @LogOperation(module = "价格本管理", action = "删除部门价格")
     public Result<Void> deletePriceBook(@PathVariable Long id) {
         crService.deletePriceBook(id);
         return Result.ok();

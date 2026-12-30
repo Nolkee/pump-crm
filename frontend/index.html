@@ -47,12 +47,15 @@
           {{ loginLoading ? '正在登录...' : '立即登录' }}
         </button>
 
-        <div style="margin-top:18px;font-size:12px;color:var(--text-muted);font-weight:600;">演示账号一键登录（密码均为 123456）：</div>
+        <div style="margin-top:18px;font-size:12px;color:var(--text-muted);font-weight:600;">全部角色快捷登录（密码均为 123456）：</div>
         <div class="demo-roles">
-          <button class="demo-role-btn" @click="quickLogin('admin')"><strong>殷佳斌 (admin)</strong><span>市场部总监 / 全权限</span></button>
-          <button class="demo-role-btn" @click="quickLogin('manager')"><strong>张明远 (manager)</strong><span>西南片区负责人</span></button>
-          <button class="demo-role-btn" @click="quickLogin('sales')"><strong>刘思涵 (sales)</strong><span>高级营销经理</span></button>
-          <button class="demo-role-btn" @click="quickLogin('service')"><strong>赵铁柱 (service)</strong><span>高级售后工程师</span></button>
+          <button class="demo-role-btn" @click="quickLogin('admin')"><strong>小a · 殷佳斌 (admin)</strong><span>市场部总监 · 合同终审/全价格本</span></button>
+          <button class="demo-role-btn" @click="quickLogin('tech')"><strong>小b · 李建国 (tech)</strong><span>技术评审 · 合同第2步/只读价格</span></button>
+          <button class="demo-role-btn" @click="quickLogin('manager')"><strong>小c · 张明远 (manager)</strong><span>销售处经理 · 合同第1步/销售处价</span></button>
+          <button class="demo-role-btn" @click="quickLogin('foreign')"><strong>小d · 林嘉禾 (foreign)</strong><span>外贸处经理 · 合同第1步/外贸处价</span></button>
+          <button class="demo-role-btn" @click="quickLogin('sales')"><strong>小e · 刘思涵 (sales)</strong><span>销售处营销 · 录合同/销售处价</span></button>
+          <button class="demo-role-btn" @click="quickLogin('sales2')"><strong>小f · 周凯文 (sales2)</strong><span>成套处项目 · 录合同/成套处价</span></button>
+          <button class="demo-role-btn" @click="quickLogin('service')"><strong>小g · 赵铁柱 (service)</strong><span>售后服务部 · 无审批/只读价格</span></button>
         </div>
       </div>
     </div>
@@ -395,10 +398,7 @@
                     <td><span class="badge badge-blue">{{ r.parentDept }}</span></td>
                     <td>{{ r.managerName }}</td>
                     <td>{{ r.description }}</td>
-                    <td class="actions-cell">
-                      <button class="btn btn-ghost btn-sm" @click="openRegionModal(r)">编辑</button>
-                      <button class="btn btn-danger btn-sm" @click="deleteRegion(r.id)">删除</button>
-                    </td>
+                    <td><button class="btn btn-ghost btn-sm" @click="openRegionModal(r)">编辑</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -480,10 +480,7 @@
                     <td>{{ p.weight }}kg / {{ p.deliveryCycleDays }}天</td>
                     <td>{{ p.stockQty }} <span v-if="p.isStagnant" class="badge badge-amber" style="margin-left:4px;">呆滞</span></td>
                     <td style="font-size:12px;">{{ p.sampleDoc || '-' }}</td>
-                    <td class="actions-cell">
-                      <button class="btn btn-ghost btn-sm" @click="openProductModal(p)">编辑</button>
-                      <button class="btn btn-danger btn-sm" @click="deleteProduct(p.id)">删除</button>
-                    </td>
+                    <td><button class="btn btn-ghost btn-sm" @click="openProductModal(p)">编辑</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -503,22 +500,14 @@
           </div>
 
           <div class="card" v-if="subTab.sales==='visits'">
-            <div class="card-header">
-              <h3 class="card-title">客户来访登记记录</h3>
-              <div class="toolbar">
-                <input class="input" v-model="visitKeyword" placeholder="搜索来访单位/片区/行业" @keyup.enter="loadVisits" />
-                <button class="btn btn-ghost" @click="loadVisits">查询</button>
-                <button class="btn btn-primary" @click="openVisitModal">+ 登记来访</button>
-              </div>
-            </div>
+            <div class="card-header"><h3 class="card-title">客户来访登记记录</h3><button class="btn btn-primary" @click="openVisitModal">+ 登记来访</button></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>来访日期</th><th>来访单位</th><th>所属片区/行业</th><th>来访人员</th><th>来访目的</th><th>接待人</th><th>洽谈纪要</th><th>操作</th></tr></thead>
+                <thead><tr><th>来访日期</th><th>来访单位</th><th>所属片区/行业</th><th>来访人员</th><th>来访目的</th><th>接待人</th><th>洽谈纪要</th></tr></thead>
                 <tbody>
                   <tr v-for="v in visits" :key="v.id">
                     <td>{{ v.visitDate }}</td><td><strong>{{ v.companyName }}</strong></td><td>{{ v.regionName }} / {{ v.industry }}</td>
                     <td>{{ v.visitorName }} ({{ v.visitorPhone }})</td><td>{{ v.purpose }}</td><td>{{ v.receptionUser }}</td><td>{{ v.summary }}</td>
-                    <td><button class="btn btn-danger btn-sm" @click="deleteVisit(v.id)">删除</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -534,8 +523,6 @@
                   <option value="DRAFT">草稿</option><option value="SUBMITTED">已提交</option>
                   <option value="TRACKING">跟踪中</option><option value="WON">已中标</option><option value="CLOSED">已关闭</option>
                 </select>
-                <input class="input" v-model="oppFilter.keyword" placeholder="搜索商机编号/名称/客户" @keyup.enter="loadOpportunities" />
-                <button class="btn btn-ghost" @click="loadOpportunities">查询</button>
                 <button class="btn btn-primary" @click="openOppModal()">+ 登记销售机会</button>
               </div>
             </div>
@@ -588,13 +575,12 @@
             <div class="card-header"><h3 class="card-title">销售快速报价单（菜单勾选产品自动算价）</h3><button class="btn btn-primary" @click="openQuoteModal">+ 菜单式快速报价</button></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>报价单号</th><th>关联商机</th><th>客户名称</th><th>部门</th><th>原价合计</th><th>折扣</th><th>最终报价</th><th>有效期至</th><th>制单人</th><th>操作</th></tr></thead>
+                <thead><tr><th>报价单号</th><th>关联商机</th><th>客户名称</th><th>部门</th><th>原价合计</th><th>折扣</th><th>最终报价</th><th>有效期至</th><th>制单人</th></tr></thead>
                 <tbody>
                   <tr v-for="q in quotes" :key="q.id">
                     <td><code>{{ q.quoteCode }}</code></td><td>{{ q.opportunityName }}</td><td><strong>{{ q.customerName }}</strong></td>
                     <td>{{ q.deptName }}</td><td>{{ fmtMoney(q.totalAmount) }}</td><td>{{ (q.discountRate*100).toFixed(0) }}%</td>
                     <td><strong style="color:var(--primary);">{{ fmtMoney(q.finalAmount) }}</strong></td><td>{{ q.validUntil }}</td><td>{{ q.creatorName }}</td>
-                    <td><button class="btn btn-danger btn-sm" @click="deleteQuote(q.id)">删除</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -694,10 +680,9 @@
                       <div class="prog-row"><span style="width:32px;">装配</span><div class="prog-track"><div class="prog-fill" :style="{width:(c.assemblyProgress||0)+'%'}"></div></div><span>{{ c.assemblyProgress||0 }}%</span></div>
                     </td>
                     <td class="actions-cell">
-                      <button class="btn btn-ghost btn-sm" @click="openContractModal(c)">编辑</button>
-                      <button v-if="c.approvalStatus==='DRAFT'" class="btn btn-primary btn-sm" @click="submitContractApproval(c)">提交审批</button>
+                      <button v-if="c.approvalStatus==='DRAFT' || c.approvalStatus==='REJECTED'" class="btn btn-primary btn-sm" @click="submitContractApproval(c)">{{ c.approvalStatus==='REJECTED' ? '重新提交' : '提交审批' }}</button>
                       <button class="btn btn-ghost btn-sm" @click="openApprovalModal(c)">审批流程</button>
-                      <button class="btn btn-success btn-sm" @click="openExecModal(c)">执行动态</button>
+                      <button class="btn btn-success btn-sm" :disabled="c.approvalStatus!=='APPROVED'" :title="c.approvalStatus!=='APPROVED' ? '仅审批通过后可更新执行动态' : ''" @click="openExecModal(c)">执行动态</button>
                     </td>
                   </tr>
                 </tbody>
@@ -721,7 +706,7 @@
                   <option value="SINGLE_PUMP">单泵/单体设备</option><option value="COMPLETE_SET">成套设备</option><option value="SPARE_PART">备品备件</option>
                 </select>
                 <button class="btn btn-ghost" @click="loadPriceBooks">刷新</button>
-                <button class="btn btn-primary" @click="openPriceModal()">+ 新增部门价格</button>
+                <button v-if="canCreatePriceBook()" class="btn btn-primary" @click="openPriceModal()">+ 新增部门价格</button>
               </div>
             </div>
             <div class="table-wrap">
@@ -737,8 +722,11 @@
                     <td>{{ p.effectiveDate }}</td>
                     <td>{{ p.remark }}</td>
                     <td class="actions-cell">
-                      <button class="btn btn-ghost btn-sm" @click="openPriceModal(p)">修改</button>
-                      <button class="btn btn-danger btn-sm" @click="deletePriceBook(p.id)">删除</button>
+                      <template v-if="canEditPriceBook(p)">
+                        <button class="btn btn-ghost btn-sm" @click="openPriceModal(p)">修改</button>
+                        <button class="btn btn-danger btn-sm" @click="deletePriceBook(p.id)">删除</button>
+                      </template>
+                      <span v-else style="font-size:12px;color:var(--text-muted);">仅本部门/管理员可维护</span>
                     </td>
                   </tr>
                 </tbody>
@@ -794,16 +782,15 @@
           </div>
 
           <div class="card" v-if="subTab.receivable==='plans'">
-            <div class="card-header"><h3 class="card-title">合同应收账计划明细</h3><button class="btn btn-primary" @click="openPlanModal()">+ 新增应收计划</button></div>
+            <div class="card-header"><h3 class="card-title">合同应收账计划明细</h3><button class="btn btn-primary" @click="openPlanModal">+ 新增应收计划</button></div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>合同号</th><th>客户名称</th><th>阶段名称</th><th>计划应收</th><th>已收金额</th><th>应付日期</th><th>状态</th><th>备注</th><th>操作</th></tr></thead>
+                <thead><tr><th>合同号</th><th>客户名称</th><th>阶段名称</th><th>计划应收</th><th>已收金额</th><th>应付日期</th><th>状态</th><th>备注</th></tr></thead>
                 <tbody>
                   <tr v-for="p in receivablePlans" :key="p.id">
                     <td><code>{{ p.contractCode }}</code></td><td>{{ p.customerName }}</td><td><strong>{{ p.stageName }}</strong></td>
                     <td>{{ fmtMoney(p.plannedAmount) }}</td><td>{{ fmtMoney(p.receivedAmount) }}</td><td>{{ p.dueDate }}</td>
                     <td><span class="badge" :class="statusBadge(p.status)[1]">{{ statusBadge(p.status)[0] }}</span></td><td>{{ p.remark }}</td>
-                    <td><button class="btn btn-ghost btn-sm" @click="openPlanModal(p)">修改应付日</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -842,20 +829,7 @@
           <div class="card" v-if="subTab.service==='tickets'">
             <div class="card-header">
               <h3 class="card-title">售后服务单（故障/安装/有偿/无偿三包审批 → 过程执行 → 回访评价关闭）</h3>
-              <div class="toolbar">
-                <select class="select" v-model="ticketFilter.serviceType" @change="loadServiceModule">
-                  <option value="">全部服务类型</option>
-                  <option value="FAULT_HANDLING">故障处理</option><option value="INSTALLATION">安装调试</option>
-                  <option value="PAID_SERVICE">有偿售后</option><option value="FREE_WARRANTY">无偿三包</option>
-                </select>
-                <select class="select" v-model="ticketFilter.status" @change="loadServiceModule">
-                  <option value="">全部状态</option>
-                  <option value="PENDING_APPROVAL">待审批</option><option value="ASSIGNED">已派单</option>
-                  <option value="IN_PROGRESS">处理中</option><option value="COMPLETED">已完工待回访</option>
-                  <option value="VISIT_ASSIGNED">待客户评价</option><option value="CLOSED">已关闭</option>
-                </select>
-                <button class="btn btn-primary" @click="openTicketModal">+ 录入售后请求</button>
-              </div>
+              <button class="btn btn-primary" @click="openTicketModal">+ 录入售后请求</button>
             </div>
             <div class="table-wrap">
               <table>
@@ -864,14 +838,13 @@
                   <tr v-for="t in tickets" :key="t.id">
                     <td><code>{{ t.ticketCode }}</code><div><span class="badge" :class="statusBadge(t.serviceType)[1]">{{ statusBadge(t.serviceType)[0] }}</span></div></td>
                     <td><strong>{{ t.customerName }}</strong><div style="font-size:12px;">{{ t.contractCode }}</div></td>
-                    <td style="max-width:260px;"><code>{{ t.equipmentNo || '-' }}</code> {{ t.faultDesc }}<div v-if="t.requestAttachment" style="font-size:11.5px;color:var(--text-muted);">附件：{{ t.requestAttachment }}</div></td>
+                    <td style="max-width:260px;"><code>{{ t.equipmentNo || '-' }}</code> {{ t.faultDesc }}</td>
                     <td><span class="badge badge-gray">{{ t.warrantyApprovalStatus }}</span></td>
                     <td>{{ t.assigneeName || '待派单' }}</td>
                     <td><span class="badge" :class="statusBadge(t.status)[1]">{{ statusBadge(t.status)[0] }}</span></td>
                     <td class="actions-cell">
-                      <button v-if="t.warrantyApprovalStatus==='PENDING'" class="btn btn-success btn-sm" @click="approveWarranty(t, true)">准予三包</button>
-                      <button v-if="t.warrantyApprovalStatus==='PENDING'" class="btn btn-warn btn-sm" @click="approveWarranty(t, false)">转有偿</button>
-                      <button v-if="t.status!=='CLOSED'" class="btn btn-ghost btn-sm" @click="reassignTicket(t)">指派</button>
+                      <button v-if="canApproveWarranty(t)" class="btn btn-success btn-sm" @click="approveWarranty(t, true)">准予三包</button>
+                      <button v-if="canApproveWarranty(t)" class="btn btn-warn btn-sm" @click="approveWarranty(t, false)">转有偿</button>
                       <button class="btn btn-primary btn-sm" @click="openTicketDetail(t)">执行/评价</button>
                       <button class="btn btn-ai btn-sm" @click="runAiFault(t)">AI诊断</button>
                     </td>
@@ -887,12 +860,11 @@
               <div class="toolbar">
                 <input class="input" v-model="returnPumpKeyword" placeholder="按维修合同号查询" @keyup.enter="loadServiceModule" />
                 <button class="btn btn-ghost" @click="loadServiceModule">查询</button>
-                <button class="btn btn-primary" @click="openReturnPumpModal()">+ 登记返厂泵</button>
               </div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>返厂泵号 / 合同号</th><th>客户 / 型号</th><th>换件清单与拆解报告</th><th>零部件配置清单</th><th>运行部计划 / 装配扣套 / 预计发货</th><th>状态</th><th>操作</th></tr></thead>
+                <thead><tr><th>返厂泵号 / 合同号</th><th>客户 / 型号</th><th>换件清单与拆解报告</th><th>零部件配置清单</th><th>运行部计划 / 装配扣套 / 预计发货</th><th>状态</th></tr></thead>
                 <tbody>
                   <tr v-for="r in returnPumps" :key="r.id">
                     <td><code>{{ r.pumpNo }}</code><div>{{ r.contractCode }}</div></td>
@@ -901,7 +873,6 @@
                     <td style="font-size:12px;max-width:220px;">{{ r.partsConfig }}</td>
                     <td style="font-size:12px;">{{ r.operationPlan }}<div>扣套：{{ r.assemblyTime }} | 发货：{{ r.expectedShipDate }}</div></td>
                     <td><span class="badge badge-blue">{{ r.repairStatus }}</span></td>
-                    <td><button class="btn btn-ghost btn-sm" @click="openReturnPumpModal(r)">更新进度</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -963,14 +934,7 @@
                 </div>
               </div>
               <div class="card">
-                <div class="card-header">
-                  <h3 class="card-title">4.6.7.3 售后故障经验库</h3>
-                  <div class="toolbar">
-                    <input class="input" style="width:160px;" v-model="expKeyword" placeholder="搜索型号/症状/方案" @keyup.enter="loadServiceModule" />
-                    <button class="btn btn-ghost btn-sm" @click="loadServiceModule">检索</button>
-                    <button class="btn btn-primary btn-sm" @click="openExpModal">+ 沉淀经验</button>
-                  </div>
-                </div>
+                <div class="card-header"><h3 class="card-title">4.6.7.3 售后故障经验库</h3><button class="btn btn-primary btn-sm" @click="openExpModal">+ 沉淀经验</button></div>
                 <div class="card-body">
                   <div v-for="e in experiences" :key="e.id" style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;">
                     <div style="display:flex;justify-content:space-between;"><strong>{{ e.title }}</strong><span class="badge badge-slate">{{ e.equipmentModel }}</span></div>
@@ -990,8 +954,8 @@
                 <h3 class="card-title">4.6.8 远程设备状态采集配置（空间模型 / 表计 / 实点虚点 / 报警阈值）</h3>
                 <div class="toolbar">
                   <select class="select" v-model="iotEquipFilter" @change="loadServiceModule">
-                    <option value="">全部监测设备</option>
-                    <option v-for="eq in equipments" :key="eq.id" :value="eq.equipmentNo">{{ eq.equipmentNo }} - {{ eq.equipmentName }}</option>
+                    <option value="">全部设备</option>
+                    <option v-for="e in equipments" :key="e.equipmentNo" :value="e.equipmentNo">{{ e.equipmentNo }} - {{ e.equipmentName }}</option>
                   </select>
                   <select class="select" v-model="iotGranularity" @change="loadServiceModule">
                     <option value="HOUR">小时曲线粒度</option><option value="DAY">天曲线粒度</option>
@@ -1019,35 +983,37 @@
 
             <div class="grid-2">
               <div class="card">
-                <div class="card-header"><h3 class="card-title">集成与分类运行参数波动曲线（SVG实时渲染）</h3></div>
+                <div class="card-header"><h3 class="card-title">集成与分类运行参数波动曲线（{{ iotAnalytics.granularity === 'DAY' ? '按天聚合' : '按小时聚合' }}）</h3></div>
                 <div class="card-body">
                   <div v-for="curve in iotCurvePaths" :key="curve.label" style="margin-bottom:14px;">
                     <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
                       <strong :style="{color: curve.color}">{{ curve.label }}</strong>
-                      <span>范围: {{ curve.min }} ~ {{ curve.max }} {{ curve.unit }}</span>
+                      <span>{{ curve.granularity === 'DAY' ? '天桶' : '小时桶' }}: {{ curve.bucketCount }} · 范围: {{ curve.min }} ~ {{ curve.max }} {{ curve.unit }}</span>
                     </div>
-                    <svg class="svg-chart" viewBox="0 0 600 170" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;">
+                    <svg class="svg-chart" viewBox="0 0 600 175" style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;">
                       <line x1="35" y1="25" x2="575" y2="25" stroke="#e2e8f0" stroke-dasharray="4" />
                       <line x1="35" y1="85" x2="575" y2="85" stroke="#e2e8f0" stroke-dasharray="4" />
-                      <line x1="35" y1="145" x2="575" y2="145" stroke="#cbd5e1" />
+                      <line x1="35" y1="142" x2="575" y2="142" stroke="#cbd5e1" />
                       <path :d="curve.d" fill="none" :stroke="curve.color" stroke-width="2.6" />
                       <g v-for="(pt, i) in curve.coords" :key="i">
                         <circle :cx="pt.x" :cy="pt.y" r="4" :fill="pt.alarm ? '#dc2626' : curve.color" />
                         <text :x="pt.x" :y="pt.y - 8" font-size="10" text-anchor="middle" :fill="pt.alarm ? '#dc2626' : '#334155'">{{ pt.val }}</text>
+                        <text :x="pt.x" :y="162" font-size="9.5" text-anchor="middle" fill="#64748b">{{ pt.timeLabel }}</text>
                       </g>
                     </svg>
                   </div>
                 </div>
               </div>
               <div class="card">
-                <div class="card-header"><h3 class="card-title">在线历史数据分析报表（均值 / 最高 / 最低 / 报警）</h3></div>
+                <div class="card-header"><h3 class="card-title">在线历史数据分析报表（{{ iotAnalytics.granularity === 'DAY' ? '按天聚合' : '按小时聚合' }}）</h3></div>
                 <div class="table-wrap">
                   <table>
-                    <thead><tr><th>设备 / 点位</th><th>最新值</th><th>平均</th><th>最高</th><th>最低</th><th>报警次数</th></tr></thead>
+                    <thead><tr><th>设备 / 点位</th><th>最新值</th><th>聚合桶数</th><th>平均</th><th>最高</th><th>最低</th><th>报警桶数</th></tr></thead>
                     <tbody>
                       <tr v-for="r in iotAnalytics.report" :key="r.meterId">
                         <td><strong>{{ r.equipmentNo }}</strong><div style="font-size:12px;">{{ r.pointName }}</div></td>
                         <td>{{ r.latestValue }} {{ r.unit }}</td>
+                        <td>{{ r.bucketCount }}</td>
                         <td>{{ r.avgValue }}</td><td>{{ r.maxValue }}</td><td>{{ r.minValue }}</td>
                         <td><span class="badge" :class="r.alarmCount>0 ? 'badge-red' : 'badge-green'">{{ r.alarmCount }}</span></td>
                       </tr>
@@ -1069,8 +1035,6 @@
                   <option value="">全部分类</option>
                   <option value="NEW_PRODUCT">新产品资料</option><option value="TRAINING">培训资料</option><option value="POLICY">公司政策</option>
                 </select>
-                <input class="input" v-model="noticeFilter.keyword" placeholder="搜索公告标题/摘要" @keyup.enter="loadNotices" />
-                <button class="btn btn-ghost" @click="loadNotices">查询</button>
                 <button class="btn btn-primary" @click="openNoticeModal">+ 发布公司信息</button>
               </div>
             </div>
@@ -1084,10 +1048,7 @@
                     <td>{{ n.publishDept }} / {{ n.publisherName }}</td>
                     <td style="font-size:12px;">{{ n.attachmentName || '-' }}</td>
                     <td>{{ n.viewCount }}</td>
-                    <td class="actions-cell">
-                      <button class="btn btn-primary btn-sm" @click="viewNotice(n.id)">阅读正文</button>
-                      <button class="btn btn-danger btn-sm" @click="deleteNotice(n.id)">删除</button>
-                    </td>
+                    <td><button class="btn btn-primary btn-sm" @click="viewNotice(n.id)">阅读正文</button></td>
                   </tr>
                 </tbody>
               </table>
@@ -1117,14 +1078,7 @@
             </div>
           </div>
           <div class="card" v-if="subTab.office==='weekly'">
-            <div class="card-header">
-              <h3 class="card-title">员工周报填报与领导批阅</h3>
-              <div class="toolbar">
-                <button class="btn btn-sm" :class="!weeklyMineOnly ? 'btn-primary' : 'btn-ghost'" @click="weeklyMineOnly=false; loadOffice()">领导视图（全部）</button>
-                <button class="btn btn-sm" :class="weeklyMineOnly ? 'btn-primary' : 'btn-ghost'" @click="weeklyMineOnly=true; loadOffice()">我的周报</button>
-                <button class="btn btn-primary" @click="openWeeklyReportModal">+ 填报本周周报</button>
-              </div>
-            </div>
+            <div class="card-header"><h3 class="card-title">员工周报填报与领导批阅</h3><button class="btn btn-primary" @click="openWeeklyReportModal">+ 填报本周周报</button></div>
             <div class="table-wrap">
               <table>
                 <thead><tr><th>周次</th><th>填报人 / 片区</th><th>本周工作总结</th><th>下周工作计划</th><th>领导批阅意见</th><th>状态</th><th>操作</th></tr></thead>
@@ -1179,15 +1133,8 @@
           <div class="form-field"><label>Temperature</label><input class="input" type="number" step="0.1" v-model.number="aiConfigModal.form.temperature" /></div>
           <div class="form-field full"><label>API Key（留空则走内置降级引擎）</label><input class="input" type="password" v-model="aiConfigModal.form.apiKey" placeholder="sk-..." /></div>
         </div>
-        <div v-if="aiConfigModal.testMsg" class="alert-bar" :class="aiConfigModal.testOk ? 'info' : 'danger'" style="margin-top:12px;margin-bottom:0;">
-          {{ aiConfigModal.testMsg }}
-        </div>
       </div>
-      <div class="modal-foot">
-        <button class="btn btn-ghost" :disabled="aiConfigModal.testing" @click="testAiConnection">{{ aiConfigModal.testing ? '检测中...' : '测试连通性' }}</button>
-        <button class="btn btn-ghost" @click="aiConfigModal.open=false">取消</button>
-        <button class="btn btn-ai" @click="saveAiConfig">保存配置</button>
-      </div>
+      <div class="modal-foot"><button class="btn btn-ghost" @click="aiConfigModal.open=false">取消</button><button class="btn btn-ai" @click="saveAiConfig">保存配置</button></div>
     </div>
   </div>
 
@@ -1402,19 +1349,11 @@
         <div class="form-field"><label>折扣系数 (0.8~1.0)</label><input class="input" type="number" step="0.01" v-model.number="quoteModal.form.discountRate" /></div>
       </div>
       <div style="font-weight:600;margin-bottom:6px;">勾选客户需求产品：</div>
-      <div style="max-height:150px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;padding:8px;margin-bottom:10px;">
+      <div style="max-height:180px;overflow-y:auto;border:1px solid var(--border);border-radius:8px;padding:8px;margin-bottom:12px;">
         <label v-for="p in products" :key="p.id" style="display:flex;justify-content:space-between;padding:5px 6px;border-bottom:1px solid #f1f5f9;">
           <span><input type="checkbox" :checked="quoteModal.selectedItems.some(x=>x.productId===p.id)" @change="toggleQuoteProduct(p)" /> {{ p.name }} ({{ p.modelCode }})</span>
           <strong>{{ fmtMoney(p.basePrice) }}</strong>
         </label>
-      </div>
-      <div v-if="quoteModal.selectedItems.length" style="margin-bottom:10px;">
-        <div style="font-weight:600;font-size:12.5px;margin-bottom:4px;">已选报价明细（可调整数量与单价）：</div>
-        <div v-for="it in quoteModal.selectedItems" :key="it.productId" style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:12.5px;">
-          <span style="flex:1;">{{ it.name }} (<code>{{ it.model }}</code>)</span>
-          <label>数量 <input class="input" style="width:64px;" type="number" min="1" v-model.number="it.qty" /></label>
-          <label>单价 <input class="input" style="width:110px;" type="number" v-model.number="it.unitPrice" /></label>
-        </div>
       </div>
       <div class="alert-bar info">
         <span>已选 {{ quoteModal.selectedItems.length }} 项产品，原价合计：<strong>{{ fmtMoney(quoteTotalComputed) }}</strong></span>
@@ -1462,14 +1401,7 @@
       <div class="form-field"><label>业务部门</label><select class="select" v-model="contractModal.form.deptName"><option>销售处</option><option>成套处</option><option>外贸处</option></select></div>
       <div class="form-field"><label>合同总额(¥)</label><input class="input" type="number" v-model.number="contractModal.form.totalAmount" /></div>
       <div class="form-field"><label>签订日期</label><input class="input" type="date" v-model="contractModal.form.signedDate" /></div>
-      <div class="form-field"><label>交货日期</label><input class="input" type="date" v-model="contractModal.form.deliveryDate" /></div>
-      <div class="form-field full" v-if="clearedProducts.length">
-        <label>关联已锁定呆滞降库产品（可选）</label>
-        <select class="select" v-model="contractModal.form.clearanceProductIds">
-          <option value="">不关联降库产品</option>
-          <option v-for="cp in clearedProducts" :key="cp.id" :value="String(cp.id)">{{ cp.name }} ({{ cp.modelCode }}) - 降库价 {{ fmtMoney(cp.stagnantPrice) }}</option>
-        </select>
-      </div>
+      <div class="form-field"><label>交货日期</label><input class="input" type="date" v-model="contractModal.form.deliveryDate" :min="contractModal.form.signedDate || ''" /></div>
       <div class="form-field full"><label>技术条款与降库产品备注</label><textarea class="textarea" v-model="contractModal.form.techTerms"></textarea></div>
     </div></div>
     <div class="modal-foot"><button class="btn btn-ghost" @click="contractModal.open=false">取消</button><button class="btn btn-primary" @click="saveContract">保存合同</button></div>
@@ -1483,11 +1415,14 @@
         <div v-for="n in approvalModal.nodes" :key="n.id" class="step-node" :class="n.status.toLowerCase()">
           <div style="font-weight:700;">第 {{ n.stepOrder }} 步：{{ n.nodeName }}</div>
           <div style="font-size:12px;margin:4px 0;">审批人：{{ n.approverName }}</div>
-          <span class="badge" :class="statusBadge(n.status)[1]">{{ statusBadge(n.status)[0] }}</span>
+          <span class="badge" :class="approvalNodeBadge(n.status)[1]">{{ approvalNodeBadge(n.status)[0] }}</span>
           <div v-if="n.comment" style="font-size:12px;margin-top:6px;color:var(--text-sub);">{{ n.comment }}</div>
-          <div v-if="n.status==='PENDING'" style="margin-top:8px;display:flex;gap:6px;">
+          <div v-if="canApproveNode(n)" style="margin-top:8px;display:flex;gap:6px;">
             <button class="btn btn-success btn-sm" @click="handleApprovalNode(n.id, true)">同意</button>
             <button class="btn btn-danger btn-sm" @click="handleApprovalNode(n.id, false)">驳回</button>
+          </div>
+          <div v-else-if="n.status==='PENDING' && approvalModal.contract?.approvalStatus==='IN_APPROVAL'" style="margin-top:8px;font-size:12px;color:var(--text-sub);">
+            {{ approvalRoleHint(n) }}
           </div>
         </div>
       </div>
@@ -1512,7 +1447,7 @@
     <div class="modal-head"><h3>分部门价格本维护</h3><button class="btn btn-ghost btn-sm" @click="priceModal.open=false">✕</button></div>
     <div class="modal-body"><div class="form-grid">
       <div class="form-field"><label>选择产品</label><select class="select" v-model="priceModal.form.productId"><option v-for="p in products" :key="p.id" :value="p.id">{{ p.name }} ({{ p.modelCode }})</option></select></div>
-      <div class="form-field"><label>维护部门</label><select class="select" v-model="priceModal.form.department"><option>销售处</option><option>成套处</option><option>外贸处</option></select></div>
+      <div class="form-field"><label>维护部门</label><select class="select" v-model="priceModal.form.department"><option v-for="dept in editablePriceDepts()" :key="dept" :value="dept">{{ dept }}</option></select></div>
       <div class="form-field"><label>部门标准价(¥)</label><input class="input" type="number" v-model.number="priceModal.form.unitPrice" /></div>
       <div class="form-field"><label>最低折后价(¥)</label><input class="input" type="number" v-model.number="priceModal.form.minDiscountPrice" /></div>
       <div class="form-field full"><label>备注</label><input class="input" v-model="priceModal.form.remark" /></div>
@@ -1525,7 +1460,7 @@
     <div class="modal-body"><div class="form-grid">
       <div class="form-field full"><label>所属合同</label><select class="select" v-model="planModal.form.contractId"><option v-for="c in contracts" :key="c.id" :value="c.id">{{ c.contractCode }} - {{ c.customerName }}</option></select></div>
       <div class="form-field"><label>付款阶段名称</label><input class="input" v-model="planModal.form.stageName" /></div>
-      <div class="form-field"><label>计划应收金额(¥)</label><input class="input" type="number" v-model.number="planModal.form.plannedAmount" /></div>
+      <div class="form-field"><label>计划应收金额(¥)</label><input class="input" type="number" min="0.01" step="0.01" v-model.number="planModal.form.plannedAmount" /></div>
       <div class="form-field"><label>应付款日期</label><input class="input" type="date" v-model="planModal.form.dueDate" /></div>
       <div class="form-field"><label>备注</label><input class="input" v-model="planModal.form.remark" /></div>
     </div></div>
@@ -1536,7 +1471,7 @@
     <div class="modal-head"><h3>录入合同到款（按到期时间 FIFO 自动消账）</h3><button class="btn btn-ghost btn-sm" @click="paymentModal.open=false">✕</button></div>
     <div class="modal-body"><div class="form-grid">
       <div class="form-field full"><label>选择回款合同</label><select class="select" v-model="paymentModal.form.contractId"><option v-for="c in contracts" :key="c.id" :value="c.id">{{ c.contractCode }} - {{ c.customerName }}</option></select></div>
-      <div class="form-field"><label>本次到款金额(¥)*</label><input class="input" type="number" v-model.number="paymentModal.form.amount" /></div>
+      <div class="form-field"><label>本次到款金额(¥)*</label><input class="input" type="number" min="0.01" step="0.01" v-model.number="paymentModal.form.amount" /></div>
       <div class="form-field"><label>到款日期</label><input class="input" type="date" v-model="paymentModal.form.paymentDate" /></div>
       <div class="form-field"><label>付款方式</label><select class="select" v-model="paymentModal.form.paymentMethod"><option>银行电汇</option><option>银行承兑汇票</option><option>信用证</option></select></div>
       <div class="form-field"><label>财务凭证号</label><input class="input" v-model="paymentModal.form.voucherNo" placeholder="PZ-20261208-01" /></div>
@@ -1553,30 +1488,8 @@
       <div class="form-field"><label>指派受理人</label><input class="input" v-model="ticketModal.form.assigneeName" /></div>
       <div class="form-field"><label>设备型号</label><input class="input" v-model="ticketModal.form.equipmentModel" /></div>
       <div class="form-field full"><label>故障现象与服务需求</label><textarea class="textarea" v-model="ticketModal.form.faultDesc"></textarea></div>
-      <div class="form-field"><label>客户售后请求附件（{{ ticketModal.form.requestAttachment || '未上传' }}）</label><input class="input" type="file" @change="uploadAttachment($event, 'SERVICE_REQ', null, ticketModal.form, 'requestAttachment')" /></div>
-      <div class="form-field"><label>维修方案/换件清单附件（{{ ticketModal.form.repairPlanAttachment || '未上传' }}）</label><input class="input" type="file" @change="uploadAttachment($event, 'SERVICE_PLAN', null, ticketModal.form, 'repairPlanAttachment')" /></div>
     </div></div>
     <div class="modal-foot"><button class="btn btn-ghost" @click="ticketModal.open=false">取消</button><button class="btn btn-primary" @click="saveTicket">生成售后单</button></div>
-  </div></div>
-
-  <!-- 4.6.2/3/5 返厂泵登记/维修进度弹窗 -->
-  <div class="modal-mask" v-if="returnPumpModal.open"><div class="modal-box wide">
-    <div class="modal-head"><h3>返厂泵信息与维修进度维护</h3><button class="btn btn-ghost btn-sm" @click="returnPumpModal.open=false">✕</button></div>
-    <div class="modal-body"><div class="form-grid-3">
-      <div class="form-field"><label>返厂泵编号*</label><input class="input" v-model="returnPumpModal.form.pumpNo" placeholder="RP-2026-090" /></div>
-      <div class="form-field"><label>维修合同号</label><input class="input" v-model="returnPumpModal.form.contractCode" /></div>
-      <div class="form-field"><label>客户名称</label><input class="input" v-model="returnPumpModal.form.customerName" /></div>
-      <div class="form-field"><label>泵型号</label><input class="input" v-model="returnPumpModal.form.pumpModel" /></div>
-      <div class="form-field"><label>数量</label><input class="input" type="number" min="1" v-model.number="returnPumpModal.form.quantity" /></div>
-      <div class="form-field"><label>维修状态</label><select class="select" v-model="returnPumpModal.form.repairStatus"><option value="RETURNED">已返厂</option><option value="DISASSEMBLED">已拆解</option><option value="REPAIRING">维修中</option><option value="ASSEMBLING">装配扣套中</option><option value="SHIPPED">已发货</option></select></div>
-      <div class="form-field"><label>装配扣套时间</label><input class="input" type="date" v-model="returnPumpModal.form.assemblyTime" /></div>
-      <div class="form-field"><label>预计发货时间</label><input class="input" type="date" v-model="returnPumpModal.form.expectedShipDate" /></div>
-      <div class="form-field"><label>运行部计划</label><input class="input" v-model="returnPumpModal.form.operationPlan" /></div>
-      <div class="form-field full"><label>换件清单</label><input class="input" v-model="returnPumpModal.form.replacePartsList" /></div>
-      <div class="form-field full"><label>拆解报告（{{ returnPumpModal.form.disassemblyReport || '可填文件名或上传' }}）</label><input class="input" type="file" @change="uploadAttachment($event, 'RETURN_PUMP', returnPumpModal.form.id, returnPumpModal.form, 'disassemblyReport')" /></div>
-      <div class="form-field full"><label>零部件配置清单</label><textarea class="textarea" v-model="returnPumpModal.form.partsConfig"></textarea></div>
-    </div></div>
-    <div class="modal-foot"><button class="btn btn-ghost" @click="returnPumpModal.open=false">取消</button><button class="btn btn-primary" @click="saveReturnPump">保存记录</button></div>
   </div></div>
 
   <div class="modal-mask" v-if="ticketDetailModal.open && ticketDetailModal.ticket"><div class="modal-box wide">
@@ -1611,7 +1524,7 @@
       <div v-if="['COMPLETED','VISIT_ASSIGNED'].includes(ticketDetailModal.ticket.status)" class="card" style="padding:12px;">
         <strong>3. 客户回访满意度评价（保存后自动关闭工单）</strong>
         <div class="toolbar" style="margin-top:8px;">
-          <select class="select" v-model="ticketDetailModal.evalScore"><option :value="5">5分 - 非常满意</option><option :value="4">4分 - 满意</option><option :value="3">3分 - 一般</option></select>
+          <select class="select" v-model="ticketDetailModal.evalScore"><option :value="5">5分 - 非常满意</option><option :value="4">4分 - 满意</option><option :value="3">3分 - 一般</option><option :value="2">2分 - 不太满意</option><option :value="1">1分 - 很不满意</option></select>
           <input class="input" style="flex:1;" v-model="ticketDetailModal.evalComment" />
           <button class="btn btn-success btn-sm" @click="submitEvaluation">提交评价并关闭工单</button>
         </div>
@@ -1746,6 +1659,6 @@
 <script src="./assets/vue.global.prod.js"></script>
 <script src="./assets/axios.min.js"></script>
 <script src="./assets/config.js"></script>
-<script src="./assets/app.js"></script>
+<script src="./assets/app.js?v=20261230v3"></script>
 </body>
 </html>

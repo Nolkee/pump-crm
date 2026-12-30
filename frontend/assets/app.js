@@ -109,7 +109,6 @@ createApp({
 
     // ---- 4.2 Sales ----
     const visits = ref([]);
-    const visitKeyword = ref('');
     const visitModal = reactive({ open: false, form: {} });
     const opportunities = ref([]);
     const oppFilter = reactive({ status: '', keyword: '' });
@@ -175,13 +174,12 @@ createApp({
     const whereabouts = ref([]);
     const whereaboutsModal = reactive({ open: false, form: {} });
     const weeklyReports = ref([]);
-    const weeklyMineOnly = ref(false);
     const weeklyReportModal = reactive({ open: false, form: {} });
     const reviewModal = reactive({ open: false, report: null, leaderComment: '' });
 
     // ---- AI Center ----
     const aiConfig = ref({ providerName: '', apiBaseUrl: '', modelName: '', enabled: true, temperature: 0.3, hasApiKey: false, apiKeyMasked: '' });
-    const aiConfigModal = reactive({ open: false, form: {}, testing: false, testMsg: '', testOk: false });
+    const aiConfigModal = reactive({ open: false, form: {} });
     const aiLoading = ref(false);
     const aiResult = ref(null);
     const aiLogs = ref([]);
@@ -230,7 +228,7 @@ createApp({
       if (d) stagnantList.value = d;
     }
     async function loadVisits() {
-      const d = await callApi(() => api.get('/sales/visits', { params: { keyword: visitKeyword.value } }));
+      const d = await callApi(() => api.get('/sales/visits'));
       if (d) visits.value = d;
     }
     async function loadOpportunities() {
@@ -291,7 +289,7 @@ createApp({
     async function loadOffice() {
       const [w, r] = await Promise.all([
         callApi(() => api.get('/office/whereabouts')),
-        callApi(() => api.get('/office/weekly-reports', { params: { mineOnly: weeklyMineOnly.value } }))
+        callApi(() => api.get('/office/weekly-reports'))
       ]);
       if (w) whereabouts.value = w;
       if (r) weeklyReports.value = r;
@@ -314,7 +312,7 @@ createApp({
       if (nav === 'ai') { await loadAiConfig(); await loadAiLogs(); await loadOpportunities(); }
       if (nav === 'base') { await loadCustomers(); await loadRegions(); await loadStaff(); await loadProducts(); }
       if (nav === 'sales') { await loadVisits(); await loadOpportunities(); await loadProducts(); await loadQuotes(); await loadStagnant(); await loadBids(); }
-      if (nav === 'contract') { await loadContracts(); await loadCustomers(); await loadOpportunities(); await loadProducts(); }
+      if (nav === 'contract') { await loadContracts(); await loadCustomers(); await loadOpportunities(); }
       if (nav === 'price') { await loadPriceBooks(); await loadProducts(); }
       if (nav === 'receivable') { await loadReceivables(); await loadContracts(); }
       if (nav === 'service') { await loadServiceModule(); await loadContracts(); }
@@ -369,11 +367,6 @@ createApp({
       if (!d) return;
       regionModal.open = false; notify('片区保存成功'); await loadRegions();
     }
-    async function deleteRegion(id) {
-      if (!confirm('确认删除该销售片区？')) return;
-      const ok = await callApi(() => api.delete(`/base/regions/${id}`));
-      if (ok !== null) { notify('片区已删除'); await loadRegions(); }
-    }
     function openStaffModal(row = null) {
       staffModal.form = row ? { ...row } : { role: 'SALES', department: '销售处', gender: '男', regionId: regions.value[0]?.id };
       staffModal.open = true;
@@ -409,11 +402,6 @@ createApp({
       if (!d) return;
       productModal.open = false; notify('产品信息已保存'); await loadProducts();
     }
-    async function deleteProduct(id) {
-      if (!confirm('确认删除该产品？')) return;
-      const ok = await callApi(() => api.delete(`/base/products/${id}`));
-      if (ok !== null) { notify('产品已删除'); await loadProducts(); }
-    }
     async function uploadAttachment(event, bizType, bizId, targetObj, fieldName) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -437,11 +425,6 @@ createApp({
       const d = await callApi(() => api.post('/sales/visits', visitModal.form));
       if (!d) return;
       visitModal.open = false; notify('客户来访登记成功'); await loadVisits();
-    }
-    async function deleteVisit(id) {
-      if (!confirm('确认删除该来访记录？')) return;
-      const ok = await callApi(() => api.delete(`/sales/visits/${id}`));
-      if (ok !== null) { notify('来访记录已删除'); await loadVisits(); }
     }
     function openOppModal(row = null) {
       oppModal.form = row ? { ...row } : { deptName: '销售处', source: '老客户技改', originRegionName: '西南片区' };
@@ -520,11 +503,6 @@ createApp({
       if (!d) return;
       quoteModal.open = false; notify('销售报价单已生成'); await loadQuotes();
     }
-    async function deleteQuote(id) {
-      if (!confirm('确认删除该报价单？')) return;
-      const ok = await callApi(() => api.delete(`/sales/quotes/${id}`));
-      if (ok !== null) { notify('报价单已删除'); await loadQuotes(); }
-    }
     async function clearStagnant(productId) {
       if (!confirm('确认锁定该呆滞产品降库？锁定后其他销售人员将不可见，并可在合同明细中关联选用。')) return;
       const d = await callApi(() => api.post(`/base/products/${productId}/clear`));
@@ -565,16 +543,19 @@ createApp({
     }
 
     // ---- 4.3, 4.4, 4.5 Actions ----
-    const clearedProducts = computed(() => products.value.filter(p => p.isStagnant && p.clearanceStatus === 'CLEARED'));
     function openContractModal(row = null) {
       contractModal.form = row ? { ...row } : {
         customerId: customers.value[0]?.id || '', deptName: '销售处',
-        signedDate: new Date().toISOString().slice(0, 10),
-        clearanceProductIds: ''
+        signedDate: new Date().toISOString().slice(0, 10)
       };
       contractModal.open = true;
     }
     async function saveContract() {
+      const { signedDate, deliveryDate } = contractModal.form;
+      if (signedDate && deliveryDate && deliveryDate < signedDate) {
+        notify('交货日期不能早于签订日期', 'error');
+        return;
+      }
       const d = await callApi(() => api.post('/contracts', contractModal.form));
       if (!d) return;
       contractModal.open = false; notify('合同已保存'); await loadContracts();
@@ -592,6 +573,36 @@ createApp({
       approvalModal.nodes = nodes || [];
       approvalModal.comment = '条款合规，审批通过';
       approvalModal.open = true;
+    }
+    function approvalNodeBadge(status) {
+      const map = {
+        PENDING: ['待审批', 'badge-blue'],
+        APPROVED: ['已通过', 'badge-green'],
+        REJECTED: ['已驳回', 'badge-red']
+      };
+      return map[status] || [status || '-', 'badge-slate'];
+    }
+    function isCurrentApprovalStep(node) {
+      if (!node || node.status !== 'PENDING') return false;
+      return approvalModal.nodes
+        .filter(x => (x.stepOrder ?? 0) < (node.stepOrder ?? 0))
+        .every(x => x.status === 'APPROVED');
+    }
+    function canApproveNode(node) {
+      if (!isCurrentApprovalStep(node)) return false;
+      if (!approvalModal.contract || approvalModal.contract.approvalStatus !== 'IN_APPROVAL') return false;
+      const requiredRole = node.approverRole;
+      if (!requiredRole) return true;
+      return (currentUser.value?.role || '').toUpperCase() === requiredRole.toUpperCase();
+    }
+    function approvalRoleHint(node) {
+      if (!isCurrentApprovalStep(node)) return '等待前置节点审批通过';
+      const roleMap = {
+        REGION_MANAGER: '片区经理（小c/小d）',
+        TECH_REVIEWER: '技术评审（小b）',
+        ADMIN: '市场部总监（小a）'
+      };
+      return `需「${roleMap[node.approverRole] || node.approverRole}」角色审批`;
     }
     async function handleApprovalNode(nodeId, approved) {
       const d = await callApi(() => api.post(`/contracts/${approvalModal.contract.id}/approve/${nodeId}`, {
@@ -617,8 +628,25 @@ createApp({
       execModal.open = false; notify('合同执行动态已更新'); await loadContracts();
     }
 
+    const PRICE_BOOK_DEPTS = ['销售处', '成套处', '外贸处'];
+    function editablePriceDepts() {
+      const u = currentUser.value;
+      if (!u) return [];
+      if ((u.role || '').toUpperCase() === 'ADMIN') return PRICE_BOOK_DEPTS;
+      return PRICE_BOOK_DEPTS.includes(u.department) ? [u.department] : [];
+    }
+    function canCreatePriceBook() {
+      return editablePriceDepts().length > 0;
+    }
+    function canEditPriceBook(item) {
+      const u = currentUser.value;
+      if (!u || !item) return false;
+      if ((u.role || '').toUpperCase() === 'ADMIN') return true;
+      return PRICE_BOOK_DEPTS.includes(u.department) && u.department === item.department;
+    }
     function openPriceModal(row = null) {
-      priceModal.form = row ? { ...row } : { productId: products.value[0]?.id || '', department: '销售处' };
+      const depts = editablePriceDepts();
+      priceModal.form = row ? { ...row } : { productId: products.value[0]?.id || '', department: depts[0] || '销售处' };
       priceModal.open = true;
     }
     async function savePriceBook() {
@@ -631,11 +659,14 @@ createApp({
       notify('已删除价格条目'); await loadPriceBooks();
     }
 
-    function openPlanModal(row = null) {
-      planModal.form = row ? { ...row } : { contractId: contracts.value[0]?.id || '', stageName: '验收尾款', dueDate: new Date().toISOString().slice(0, 10) };
+    function openPlanModal() {
+      planModal.form = { contractId: contracts.value[0]?.id || '', stageName: '验收尾款', dueDate: new Date().toISOString().slice(0, 10) };
       planModal.open = true;
     }
     async function savePlan() {
+      const amt = Number(planModal.form.plannedAmount);
+      if (!planModal.form.contractId) return notify('请选择所属合同', 'error');
+      if (!Number.isFinite(amt) || amt <= 0) return notify('计划应收金额必须大于0', 'error');
       const d = await callApi(() => api.post('/receivables/plans', planModal.form));
       if (!d) return;
       planModal.open = false; notify('应收账计划已保存'); await loadReceivables();
@@ -645,6 +676,9 @@ createApp({
       paymentModal.open = true;
     }
     async function savePayment() {
+      const amt = Number(paymentModal.form.amount);
+      if (!paymentModal.form.contractId) return notify('请选择回款合同', 'error');
+      if (!Number.isFinite(amt) || amt <= 0) return notify('本次到款金额必须大于0', 'error');
       const d = await callApi(() => api.post('/receivables/payments', paymentModal.form));
       if (!d) return;
       paymentModal.open = false;
@@ -653,6 +687,11 @@ createApp({
     }
 
     // ---- 4.6 Actions ----
+    function canApproveWarranty(t) {
+      const role = (currentUser.value?.role || '').toUpperCase();
+      return !!t && t.warrantyApprovalStatus === 'PENDING' && t.status === 'PENDING_APPROVAL'
+        && ['ADMIN', 'REGION_MANAGER'].includes(role);
+    }
     function openTicketModal() {
       ticketModal.form = { serviceType: 'FAULT_HANDLING', contractId: contracts.value[0]?.id || '', assigneeName: '赵铁柱' };
       ticketModal.open = true;
@@ -667,28 +706,6 @@ createApp({
     async function approveWarranty(t, freeApproved) {
       const d = await callApi(() => api.post(`/service/tickets/${t.id}/approve-warranty`, { freeApproved, assigneeName: '赵铁柱' }));
       if (d) { notify(freeApproved ? '已批准无偿三包并派单' : '已转为有偿售后并派单'); await loadServiceModule(); }
-    }
-    async function reassignTicket(t) {
-      const name = prompt(`请输入工单 ${t.ticketCode} 的受理工程师姓名：`, t.assigneeName || '赵铁柱');
-      if (!name || !name.trim()) return;
-      const d = await callApi(() => api.post(`/service/tickets/${t.id}/assign`, { assigneeName: name.trim() }));
-      if (d) { notify(`已指派给 ${name.trim()}`); await loadServiceModule(); }
-    }
-    function openReturnPumpModal(row = null) {
-      returnPumpModal.form = row ? { ...row } : {
-        contractCode: contracts.value[0]?.contractCode || 'HT-2026-001',
-        customerName: contracts.value[0]?.customerName || '',
-        quantity: 1, repairStatus: 'REPAIRING',
-        returnDate: new Date().toISOString().slice(0, 10),
-        assemblyTime: new Date().toISOString().slice(0, 10),
-        expectedShipDate: new Date().toISOString().slice(0, 10)
-      };
-      returnPumpModal.open = true;
-    }
-    async function saveReturnPump() {
-      const d = await callApi(() => api.post('/service/return-pumps', returnPumpModal.form));
-      if (!d) return;
-      returnPumpModal.open = false; notify('返厂/维修泵记录已保存'); await loadServiceModule();
     }
     async function openTicketDetail(t) {
       const [tracks, eqs] = await Promise.all([
@@ -800,11 +817,6 @@ createApp({
       noticeViewModal.notice = d; noticeViewModal.open = true;
       await loadNotices();
     }
-    async function deleteNotice(id) {
-      if (!confirm('确认删除该条公司信息？')) return;
-      const ok = await callApi(() => api.delete(`/office/notices/${id}`));
-      if (ok !== null) { notify('信息已删除'); await loadNotices(); }
-    }
     function openWhereaboutsModal() {
       whereaboutsModal.form = { planDate: new Date().toISOString().slice(0, 10), actualStatus: 'CLIENT_VISIT', regionName: currentUser.value?.regionName || '西南片区' };
       whereaboutsModal.open = true;
@@ -836,19 +848,7 @@ createApp({
     // ---- AI Actions ----
     function openAiConfigModal() {
       aiConfigModal.form = { ...aiConfig.value, apiKey: aiConfig.value.hasApiKey ? '********' : '' };
-      aiConfigModal.testMsg = '';
-      aiConfigModal.testOk = false;
       aiConfigModal.open = true;
-    }
-    async function testAiConnection() {
-      aiConfigModal.testing = true;
-      aiConfigModal.testMsg = '';
-      const d = await callApi(() => api.post('/ai/test-connection', aiConfigModal.form));
-      aiConfigModal.testing = false;
-      if (d) {
-        aiConfigModal.testOk = Boolean(d.connected);
-        aiConfigModal.testMsg = `${d.message}（耗时 ${d.latencyMs}ms）`;
-      }
     }
     async function saveAiConfig() {
       const d = await callApi(() => api.put('/ai/config', aiConfigModal.form));
@@ -929,6 +929,7 @@ createApp({
 
     const iotCurvePaths = computed(() => {
       const series = iotAnalytics.value?.telemetry || [];
+      const gran = iotAnalytics.value?.granularity || iotGranularity.value || 'HOUR';
       const groups = {};
       series.forEach(p => {
         const key = `${p.meterId} (${p.metricType})`;
@@ -944,13 +945,15 @@ createApp({
         const max = Math.max(...vals);
         const span = max - min || 1;
         const coords = sorted.map((p, i) => {
-          const x = 40 + (i * (520 / Math.max(1, sorted.length - 1)));
-          const y = 145 - ((Number(p.metricValue || 0) - min) / span) * 105;
-          return { x: Math.round(x), y: Math.round(y), val: p.metricValue, alarm: p.isAlarm };
+          const x = sorted.length === 1 ? 300 : 45 + (i * (510 / (sorted.length - 1)));
+          const y = sorted.length === 1 ? 85 : 140 - ((Number(p.metricValue || 0) - min) / span) * 100;
+          const rawLabel = String(p.bucketLabel || p.recordedAt || '');
+          const timeLabel = gran === 'DAY' ? rawLabel.slice(5, 10) : rawLabel.slice(11, 16);
+          return { x: Math.round(x), y: Math.round(y), val: p.metricValue, alarm: p.isAlarm, timeLabel };
         });
         const d = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x} ${c.y}`).join(' ');
         const color = palette[idx++ % palette.length];
-        return { label, color, d, coords, unit: sorted[0]?.unit || '', min, max };
+        return { label, color, d, coords, unit: sorted[0]?.unit || '', min, max, bucketCount: sorted.length, granularity: gran };
       });
     });
 
@@ -961,35 +964,35 @@ createApp({
     return {
       token, currentUser, loginForm, loginLoading, doLogin, quickLogin, doLogout,
       activeNav, subTab, switchNav, toast,
-      dashboard, loadDashboard, sysLogs, loadSysLogs,
+      dashboard, sysLogs,
       customers, customerKeyword, loadCustomers, customerModal, openCustomerModal, saveCustomer, deleteCustomer,
       customerDetailModal, openCustomerDetail, saveContact, deleteContact,
-      regions, loadRegions, regionModal, openRegionModal, saveRegion, deleteRegion,
-      staffList, loadStaff, staffModal, openStaffModal, saveStaff, selectedStaffIds, transferModal, openTransferModal, executeTransfer, transferLogs,
-      products, productFilter, loadProducts, productModal, openProductModal, saveProduct, deleteProduct, uploadAttachment,
-      visits, visitKeyword, loadVisits, visitModal, openVisitModal, saveVisit, deleteVisit,
+      regions, regionModal, openRegionModal, saveRegion,
+      staffList, staffModal, openStaffModal, saveStaff, selectedStaffIds, transferModal, openTransferModal, executeTransfer, transferLogs,
+      products, productFilter, loadProducts, productModal, openProductModal, saveProduct, uploadAttachment,
+      visits, visitModal, openVisitModal, saveVisit,
       opportunities, oppFilter, loadOpportunities, oppModal, openOppModal, saveOpp, deleteOpp, submitOpp,
       oppActionModal, openOppAction, submitOppAction, oppTrackModal, openOppTrack, addOppTrack,
-      quotes, loadQuotes, quoteModal, openQuoteModal, toggleQuoteProduct, quoteTotalComputed, saveQuote, deleteQuote,
+      quotes, quoteModal, openQuoteModal, toggleQuoteProduct, quoteTotalComputed, saveQuote,
       stagnantList, stagnantFilter, loadStagnant, clearStagnant, adjustStagnantPrice,
-      bids, loadBids, bidModal, openBidModal, saveBid, approveBid, bidSummaryModal, openBidSummary, submitBidSummary,
-      contracts, contractKeyword, loadContracts, contractModal, openContractModal, saveContract, clearedProducts,
-      submitContractApproval, approvalModal, openApprovalModal, handleApprovalNode, execModal, openExecModal, saveExecution,
-      priceBooks, priceFilter, loadPriceBooks, priceModal, openPriceModal, savePriceBook, deletePriceBook,
+      bids, bidModal, openBidModal, saveBid, approveBid, bidSummaryModal, openBidSummary, submitBidSummary,
+      contracts, contractKeyword, loadContracts, contractModal, openContractModal, saveContract,
+      submitContractApproval, approvalModal, openApprovalModal, approvalNodeBadge, canApproveNode, approvalRoleHint, handleApprovalNode, execModal, openExecModal, saveExecution,
+      priceBooks, priceFilter, loadPriceBooks, priceModal, editablePriceDepts, canCreatePriceBook, canEditPriceBook, openPriceModal, savePriceBook, deletePriceBook,
       receivablePlans, receivablePayments, receivableAnalytics, receivableDim, loadReceivables,
       planModal, openPlanModal, savePlan, paymentModal, openPaymentModal, savePayment,
-      tickets, ticketFilter, ticketModal, openTicketModal, saveTicket, approveWarranty, reassignTicket,
+      tickets, ticketFilter, ticketModal, openTicketModal, saveTicket, canApproveWarranty, approveWarranty,
       ticketDetailModal, openTicketDetail, addServiceTrack, completeTicket, assignVisit, submitEvaluation,
-      returnPumps, returnPumpKeyword, returnPumpModal, openReturnPumpModal, saveReturnPump, stagnantSpareParts,
+      returnPumps, returnPumpKeyword, returnPumpModal, stagnantSpareParts,
       equipments, equipmentModal, openEquipModal, saveEquip,
       maintPlans, maintPlanScope, maintPlanModal, openMaintPlanModal, saveMaintPlan,
       experiences, expKeyword, expModal, openExpModal, saveExp,
       iotAnalytics, iotEquipFilter, iotGranularity, iotConfigModal, openIotConfigModal, saveIotConfig,
       iotRecordModal, openIotRecordModal, submitIotTelemetry, iotCurvePaths, loadServiceModule,
-      notices, noticeFilter, loadNotices, noticeModal, openNoticeModal, saveNotice, noticeViewModal, viewNotice, deleteNotice,
+      notices, noticeFilter, loadNotices, noticeModal, openNoticeModal, saveNotice, noticeViewModal, viewNotice,
       whereabouts, whereaboutsModal, openWhereaboutsModal, saveWhereabouts,
-      weeklyReports, weeklyMineOnly, loadOffice, weeklyReportModal, openWeeklyReportModal, saveWeeklyReport, reviewModal, openReviewModal, submitReview,
-      aiConfig, aiConfigModal, openAiConfigModal, saveAiConfig, testAiConnection, aiLoading, aiResult, aiLogs, loadAiLogs,
+      weeklyReports, weeklyReportModal, openWeeklyReportModal, saveWeeklyReport, reviewModal, openReviewModal, submitReview,
+      aiConfig, aiConfigModal, openAiConfigModal, saveAiConfig, aiLoading, aiResult, aiLogs,
       aiClearanceForm, runAiClearance, aiOppId, runAiOpportunity, aiFaultForm, runAiFault, aiCopilotQuestion, runAiCopilot,
       fmtMoney, catLabel, statusBadge
     };
