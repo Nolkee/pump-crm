@@ -1089,7 +1089,7 @@
                     <td style="white-space:pre-line;max-width:240px;font-size:12.5px;">{{ r.nextWeekPlan }}</td>
                     <td style="font-size:12.5px;color:var(--primary);">{{ r.leaderComment || '待领导审阅' }}</td>
                     <td><span class="badge" :class="statusBadge(r.status)[1]">{{ statusBadge(r.status)[0] }}</span></td>
-                    <td><button class="btn btn-primary btn-sm" @click="openReviewModal(r)">领导批阅</button></td>
+                    <td><button v-if="canReviewWeeklyReport()" class="btn btn-primary btn-sm" @click="openReviewModal(r)">领导批阅</button><span v-else style="font-size:12px;color:var(--text-muted);">仅管理员批阅</span></td>
                   </tr>
                 </tbody>
               </table>
@@ -1659,6 +1659,6 @@
 <script src="./assets/vue.global.prod.js"></script>
 <script src="./assets/axios.min.js"></script>
 <script src="./assets/config.js"></script>
-<script src="./assets/app.js?v=20261230v3"></script>
+<script src="./assets/app.js?v=20261230v4"></script>
 </body>
 </html>

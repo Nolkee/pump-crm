@@ -835,11 +835,22 @@ createApp({
       if (!d) return;
       weeklyReportModal.open = false; notify('工作周报已提交'); await loadOffice();
     }
+    function canReviewWeeklyReport() {
+      return String(currentUser.value?.role || '').toUpperCase() === 'ADMIN';
+    }
     function openReviewModal(r) {
+      if (!canReviewWeeklyReport()) {
+        notify('仅管理员账号可以进行领导批阅', 'error');
+        return;
+      }
       reviewModal.report = r; reviewModal.leaderComment = r.leaderComment || '工作扎实，继续推进重点项目签约与回款。';
       reviewModal.open = true;
     }
     async function submitReview() {
+      if (!canReviewWeeklyReport()) {
+        notify('仅管理员账号可以进行领导批阅', 'error');
+        return;
+      }
       const d = await callApi(() => api.post(`/office/weekly-reports/${reviewModal.report.id}/review`, { leaderComment: reviewModal.leaderComment }));
       if (!d) return;
       reviewModal.open = false; notify('周报已批阅'); await loadOffice();
@@ -991,7 +1002,7 @@ createApp({
       iotRecordModal, openIotRecordModal, submitIotTelemetry, iotCurvePaths, loadServiceModule,
       notices, noticeFilter, loadNotices, noticeModal, openNoticeModal, saveNotice, noticeViewModal, viewNotice,
       whereabouts, whereaboutsModal, openWhereaboutsModal, saveWhereabouts,
-      weeklyReports, weeklyReportModal, openWeeklyReportModal, saveWeeklyReport, reviewModal, openReviewModal, submitReview,
+      weeklyReports, weeklyReportModal, openWeeklyReportModal, saveWeeklyReport, reviewModal, canReviewWeeklyReport, openReviewModal, submitReview,
       aiConfig, aiConfigModal, openAiConfigModal, saveAiConfig, aiLoading, aiResult, aiLogs,
       aiClearanceForm, runAiClearance, aiOppId, runAiOpportunity, aiFaultForm, runAiFault, aiCopilotQuestion, runAiCopilot,
       fmtMoney, catLabel, statusBadge

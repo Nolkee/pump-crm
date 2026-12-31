@@ -2,6 +2,7 @@ package edu.cju.pms.service;
 
 import edu.cju.pms.common.AuthContext;
 import edu.cju.pms.common.BizException;
+import edu.cju.pms.entity.sys.SysUser;
 import edu.cju.pms.entity.office.CompanyNotice;
 import edu.cju.pms.entity.office.EmployeeWhereabouts;
 import edu.cju.pms.entity.office.WeeklyReport;
@@ -93,9 +94,16 @@ public class OfficeService {
 
     @Transactional
     public WeeklyReport reviewWeeklyReport(Long id, String leaderComment) {
+        SysUser current = AuthContext.get();
+        if (current == null) {
+            throw new BizException(401, "未登录或登录已过期，请重新登录");
+        }
+        if (!"ADMIN".equalsIgnoreCase(current.getRole())) {
+            throw new BizException(403, "仅管理员账号可以进行领导批阅");
+        }
         WeeklyReport r = reportRepo.findById(id).orElseThrow(() -> new BizException("周报不存在"));
         r.setLeaderComment(leaderComment);
-        r.setReviewedBy(AuthContext.getCurrentRealName());
+        r.setReviewedBy(current.getRealName());
         r.setReviewedAt(LocalDateTime.now());
         r.setStatus("REVIEWED");
         return reportRepo.save(r);
